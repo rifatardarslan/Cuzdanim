@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="kart">
+  <h2>Yeni işlem</h2>
+  <form method="post" action="{{ url_for('ekle') }}" class="form">
+    <label>Tür
+      <select name="tur" required>
+        <option value="gider">Gider</option>
+        <option value="gelir">Gelir</option>
+      </select>
+    </label>
+    <label>Tutar (₺)
+      <input type="number" name="tutar" step="0.01" min="0.01" required>
+    </label>
+    <label>Kategori
+      <select name="kategori" required>
+        {% for k in kategoriler %}<option>{{ k }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Tarih
+      <input type="date" name="tarih" value="{{ bugun }}" required>
+    </label>
+    <label class="genis">Açıklama
+      <input type="text" name="aciklama" maxlength="100" placeholder="İsteğe bağlı">
+    </label>
+    <button type="submit">Ekle</button>
+  </form>
+</section>
+
+<section class="kart">
+  <h2>İşlemler</h2>
+  {# A6 (Arda): kategori ve tür filtresi buraya gelecek. #}
+  {% if islemler %}
+  <table>
+    <thead>
+      <tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th class="sag">Tutar</th></tr>
+    </thead>
+    <tbody>
+      {% for i in islemler %}
+      <tr>
+        <td>{{ i.tarih }}</td>
+        <td>{{ i.kategori }}</td>
+        <td>{{ i.aciklama or "" }}</td>
+        <td class="sag {{ i.tur }}">{{ "+" if i.tur == "gelir" else "−" }}{{ "%.2f"|format(i.tutar) }} ₺</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="bos">Henüz işlem yok. Yukarıdan ilk işlemini ekle.</p>
+  {% endif %}
+</section>
+{% endblock %}

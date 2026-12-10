@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Özet · Cüzdanım{% endblock %}
+
+{% block content %}
+<section class="kart">
+  <h2>Özet</h2>
+  <p>
+    <a href="{{ url_for('ozet.ozet', donem='hafta') }}">Haftalık</a> ·
+    <a href="{{ url_for('ozet.ozet', donem='ay') }}">Aylık</a>
+  </p>
+  {# TODO (Cihan): C1-C4 burada gösterilecek. #}
+  <p class="bos">Bu sayfa yapım aşamasında ({{ "haftalık" if donem == "hafta" else "aylık" }}).</p>
+</section>
+{% endblock %}

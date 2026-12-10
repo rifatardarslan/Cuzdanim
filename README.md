@@ -1,0 +1,48 @@
+# Cüzdanım
+
+Flask ile yazılmış basit bir haftalık / aylık cüzdan takip uygulaması.
+Gelir ve giderlerini ekler, haftalık ve aylık özetini görürsün.
+
+Ekip: [@rifatardarslan](https://github.com/rifatardarslan) · [@CihanOzden9](https://github.com/CihanOzden9)
+
+## Kurulum
+
+```bash
+git clone https://github.com/rifatardarslan/Cuzdanim.git
+cd Cuzdanim
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+flask --app app init-db         # veritabanını oluşturur (bir kez)
+flask --app app run --debug
+```
+
+Tarayıcıda: http://127.0.0.1:5000
+
+## Dosyalar
+
+| Dosya | Ne işe yarar | Sorumlu |
+|-------|--------------|---------|
+| `app.py` | Uygulama, işlem ekleme / listeleme / düzenleme / silme | Arda |
+| `db.py`, `schema.sql` | SQLite bağlantısı ve tablolar | Arda |
+| `ozet.py`, `templates/ozet.html` | Haftalık / aylık özet, kategori dağılımı, bütçe | Cihan |
+| `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
+
+## İş bölümü
+
+Görevler [Issues](https://github.com/rifatardarslan/Cuzdanim/issues) sekmesinde.
+
+**Arda:** proje iskeleti, veritabanı, işlem ekleme ve listeleme (tamam) · işlem silme/düzenleme · filtre
+**Cihan:** özet sayfası (haftalık/aylık) · dönemler arası gezinme · kategori dağılımı · aylık bütçe limiti
+
+## Nasıl katkı yapılır
+
+1. Güncel kodu al: `git checkout main` ve `git pull`
+2. Kendi işin için branch aç: `git checkout -b feature/ozet-sayfasi`
+3. Kodunu yaz, sık sık commit et: `git add .` ve `git commit -m "Özet sayfasına toplam gider eklendi"`
+4. Branch'i gönder: `git push -u origin feature/ozet-sayfasi`
+5. GitHub'da **Pull Request** aç, açıklamaya `Closes #3` gibi issue numarasını yaz.
+6. Diğer kişi PR'ı inceler, yorum yapar ve **merge** eder.
+
+`main`'e doğrudan push yapmıyoruz; her değişiklik PR ile girer.
+`schema.sql` değişirse `flask --app app init-db` komutunu tekrar çalıştır (eski veriler silinir).
