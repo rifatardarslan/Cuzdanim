@@ -45,7 +45,7 @@ th { font-size: .8rem; color: #667; text-transform: uppercase; }
 .gelir { color: #1b7f3b; }
 .gider { color: #b3261e; }
 
-.flash { background: #e6f0fb; border-left: 4px solid #1f3a5f; padding: 8px 12px; border-radius: 4px; }
+.flash { background: #e6f0fb; border: 1px solid #c5d6ea; padding: 8px 12px; border-radius: 6px; }
 .bos { color: #667; }
 
 @media (max-width: 640px) {
