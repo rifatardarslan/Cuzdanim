@@ -4,12 +4,29 @@
 
 {% block content %}
 <section class="kart">
-  <h2>Özet</h2>
-  <p>
-    <a href="{{ url_for('ozet.ozet', donem='hafta') }}">Haftalık</a> ·
-    <a href="{{ url_for('ozet.ozet', donem='ay') }}">Aylık</a>
-  </p>
-  {# TODO (Cihan): C1-C4 burada gösterilecek. #}
-  <p class="bos">Bu sayfa yapım aşamasında ({{ "haftalık" if donem == "hafta" else "aylık" }}).</p>
+  <div class="ozet-ust">
+    <h2>{{ baslik }}</h2>
+    <div class="donem-sekme">
+      <a href="{{ url_for('ozet.ozet', donem='hafta') }}"
+         {% if donem == "hafta" %}class="secili" aria-current="page"{% endif %}>Haftalık</a>
+      <a href="{{ url_for('ozet.ozet', donem='ay') }}"
+         {% if donem == "ay" %}class="secili" aria-current="page"{% endif %}>Aylık</a>
+    </div>
+  </div>
+
+  <div class="ozet-kutular">
+    <div class="ozet-kutu">
+      <span class="etiket">Gelir</span>
+      <strong class="gelir">{{ "%.2f"|format(toplam.gelir) }} ₺</strong>
+    </div>
+    <div class="ozet-kutu">
+      <span class="etiket">Gider</span>
+      <strong class="gider">{{ "%.2f"|format(toplam.gider) }} ₺</strong>
+    </div>
+    <div class="ozet-kutu">
+      <span class="etiket">Bakiye</span>
+      <strong>{{ "%.2f"|format(toplam.bakiye) }} ₺</strong>
+    </div>
+  </div>
 </section>
 {% endblock %}

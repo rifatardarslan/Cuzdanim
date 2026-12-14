@@ -9,9 +9,11 @@ Yapılacaklar (GitHub Issue'larına bakın):
 Veritabanına erişmek için:  from db import get_db
 """
 import calendar
-from datetime import timedelta
+from datetime import date, timedelta
 
 from flask import Blueprint, render_template, request
+
+from db import get_db
 
 bp = Blueprint("ozet", __name__)
 
@@ -56,8 +58,26 @@ def donem_basligi(donem, baslangic, bitis):
     return f"{baslangic.day}–{gun_ay(bitis)} {bitis.year}"
 
 
+def toplamlar(baslangic, bitis):
+    """Dönemdeki toplam gelir, gider ve bakiye (iki tarih de dahil)."""
+    satir = get_db().execute(
+        "SELECT COALESCE(SUM(CASE WHEN tur = 'gelir' THEN tutar END), 0) AS gelir,"
+        "       COALESCE(SUM(CASE WHEN tur = 'gider' THEN tutar END), 0) AS gider"
+        " FROM islemler WHERE tarih BETWEEN ? AND ?",
+        (baslangic.isoformat(), bitis.isoformat()),
+    ).fetchone()
+    gelir = round(satir["gelir"], 2)
+    gider = round(satir["gider"], 2)
+    return {"gelir": gelir, "gider": gider, "bakiye": round(gelir - gider, 2)}
+
+
 @bp.route("/ozet")
 def ozet():
     donem = request.args.get("donem", "ay")  # "hafta" ya da "ay"
-    # TODO (C1): seçilen döneme ait işlemleri çekip toplamları hesapla.
-    return render_template("ozet.html", donem=donem)
+    baslangic, bitis = donem_araligi(donem, date.today())
+    return render_template(
+        "ozet.html",
+        donem=donem,
+        baslik=donem_basligi(donem, baslangic, bitis),
+        toplam=toplamlar(baslangic, bitis),
+    )
