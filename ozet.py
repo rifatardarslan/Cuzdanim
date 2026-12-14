@@ -59,21 +59,31 @@ def donem_basligi(donem, baslangic, bitis):
 
 
 def toplamlar(baslangic, bitis):
-    """Dönemdeki toplam gelir, gider ve bakiye (iki tarih de dahil)."""
+    """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
     satir = get_db().execute(
         "SELECT COALESCE(SUM(CASE WHEN tur = 'gelir' THEN tutar END), 0) AS gelir,"
-        "       COALESCE(SUM(CASE WHEN tur = 'gider' THEN tutar END), 0) AS gider"
+        "       COALESCE(SUM(CASE WHEN tur = 'gider' THEN tutar END), 0) AS gider,"
+        "       COUNT(*) AS adet"
         " FROM islemler WHERE tarih BETWEEN ? AND ?",
         (baslangic.isoformat(), bitis.isoformat()),
     ).fetchone()
+    # Kuruşa yuvarla: 0.1 + 0.2 gibi toplamlar 0.30000000000000004 çıkmasın.
     gelir = round(satir["gelir"], 2)
     gider = round(satir["gider"], 2)
-    return {"gelir": gelir, "gider": gider, "bakiye": round(gelir - gider, 2)}
+    return {
+        "gelir": gelir,
+        "gider": gider,
+        "bakiye": round(gelir - gider, 2),
+        "adet": satir["adet"],
+    }
 
 
 @bp.route("/ozet")
 def ozet():
     donem = request.args.get("donem", "ay")  # "hafta" ya da "ay"
+    if donem not in ("hafta", "ay"):
+        donem = "ay"
+
     baslangic, bitis = donem_araligi(donem, date.today())
     return render_template(
         "ozet.html",

@@ -25,8 +25,13 @@
     </div>
     <div class="ozet-kutu">
       <span class="etiket">Bakiye</span>
-      <strong>{{ "%.2f"|format(toplam.bakiye) }} ₺</strong>
+      {% set renk = "gelir" if toplam.bakiye > 0 else "gider" if toplam.bakiye < 0 else "" %}
+      <strong class="{{ renk }}">{{ "−" if toplam.bakiye < 0 }}{{ "%.2f"|format(toplam.bakiye|abs) }} ₺</strong>
     </div>
   </div>
+
+  {% if toplam.adet == 0 %}
+  <p class="bos">Bu dönemde işlem yok.</p>
+  {% endif %}
 </section>
 {% endblock %}
