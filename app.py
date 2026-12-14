@@ -43,14 +43,32 @@ def create_app():
 
     @app.route("/")
     def index():
-        islemler = db.get_db().execute(
-            "SELECT * FROM islemler ORDER BY tarih DESC, id DESC"
-        ).fetchall()
+        # Filtre: /?kategori=Market&tur=gider (boş bırakılan filtre uygulanmaz)
+        secili_kategori = request.args.get("kategori", "")
+        secili_tur = request.args.get("tur", "")
+
+        kosullar, degerler = [], []
+        if secili_kategori:
+            kosullar.append("kategori = ?")
+            degerler.append(secili_kategori)
+        if secili_tur in ("gelir", "gider"):
+            kosullar.append("tur = ?")
+            degerler.append(secili_tur)
+
+        sorgu = "SELECT * FROM islemler"
+        if kosullar:
+            sorgu += " WHERE " + " AND ".join(kosullar)
+        sorgu += " ORDER BY tarih DESC, id DESC"
+
+        islemler = db.get_db().execute(sorgu, degerler).fetchall()
         return render_template(
             "index.html",
             islemler=islemler,
             kategoriler=KATEGORILER,
             bugun=date.today().isoformat(),
+            secili_kategori=secili_kategori,
+            secili_tur=secili_tur,
+            filtre_var=bool(kosullar),
         )
 
     @app.route("/ekle", methods=["POST"])

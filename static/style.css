@@ -38,6 +38,9 @@ input, select, button { font: inherit; padding: 7px 9px; border: 1px solid #ccd;
 button { background: #1f3a5f; color: #fff; border: none; cursor: pointer; }
 button:hover { background: #2c5282; }
 
+.filtre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.filtre a { color: #1f3a5f; font-size: .9rem; }
+
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
 th { font-size: .8rem; color: #667; text-transform: uppercase; }
