@@ -30,7 +30,22 @@
 
 <section class="kart">
   <h2>İşlemler</h2>
-  {# A6 (Arda): kategori ve tür filtresi buraya gelecek. #}
+  <form method="get" action="{{ url_for('index') }}" class="filtre">
+    <select name="tur">
+      <option value="">Tüm türler</option>
+      <option value="gelir" {% if secili_tur == "gelir" %}selected{% endif %}>Gelir</option>
+      <option value="gider" {% if secili_tur == "gider" %}selected{% endif %}>Gider</option>
+    </select>
+    <select name="kategori">
+      <option value="">Tüm kategoriler</option>
+      {% for k in kategoriler %}
+      <option {% if secili_kategori == k %}selected{% endif %}>{{ k }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filtrele</button>
+    {% if filtre_var %}<a href="{{ url_for('index') }}">Temizle</a>{% endif %}
+  </form>
+
   {% if islemler %}
   <table>
     <thead>
@@ -47,6 +62,8 @@
       {% endfor %}
     </tbody>
   </table>
+  {% elif filtre_var %}
+  <p class="bos">Bu filtreye uyan işlem yok.</p>
   {% else %}
   <p class="bos">Henüz işlem yok. Yukarıdan ilk işlemini ekle.</p>
   {% endif %}
