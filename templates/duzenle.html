@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}İşlemi düzenle · Cüzdanım{% endblock %}
+
+{% block content %}
+<section class="kart">
+  <h2>İşlemi düzenle</h2>
+  <form method="post" class="form">
+    <label>Tür
+      <select name="tur" required>
+        <option value="gider" {% if islem.tur == "gider" %}selected{% endif %}>Gider</option>
+        <option value="gelir" {% if islem.tur == "gelir" %}selected{% endif %}>Gelir</option>
+      </select>
+    </label>
+    <label>Tutar (₺)
+      <input type="number" name="tutar" step="0.01" min="0.01" value="{{ islem.tutar }}" required>
+    </label>
+    <label>Kategori
+      <select name="kategori" required>
+        {% for k in kategoriler %}
+        <option {% if islem.kategori == k %}selected{% endif %}>{{ k }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tarih
+      <input type="date" name="tarih" value="{{ islem.tarih }}" required>
+    </label>
+    <label class="genis">Açıklama
+      <input type="text" name="aciklama" maxlength="100" value="{{ islem.aciklama or '' }}">
+    </label>
+    <button type="submit">Kaydet</button>
+  </form>
+  <p><a href="{{ url_for('index') }}">← Vazgeç</a></p>
+</section>
+{% endblock %}

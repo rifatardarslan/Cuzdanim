@@ -1,12 +1,34 @@
 import os
 from datetime import date
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 import db
 from ozet import bp as ozet_bp
 
 KATEGORILER = ["Market", "Fatura", "Ulaşım", "Yemek", "Eğlence", "Maaş", "Burs", "Diğer"]
+
+
+def formu_oku(form):
+    """Formdaki işlemi okur. (veri, hata) döner; hata yoksa hata None olur."""
+    veri = {
+        "tur": form.get("tur"),
+        "kategori": form.get("kategori", "").strip(),
+        "aciklama": form.get("aciklama", "").strip(),
+        "tarih": form.get("tarih") or date.today().isoformat(),
+    }
+    try:
+        veri["tutar"] = float(form.get("tutar", "").replace(",", "."))
+    except ValueError:
+        veri["tutar"] = 0
+
+    if veri["tur"] not in ("gelir", "gider"):
+        return veri, "Tür gelir ya da gider olmalı."
+    if veri["tutar"] <= 0:
+        return veri, "Tutar sıfırdan büyük bir sayı olmalı."
+    if not veri["kategori"]:
+        return veri, "Kategori seçin."
+    return veri, None
 
 
 def create_app():
@@ -33,35 +55,60 @@ def create_app():
 
     @app.route("/ekle", methods=["POST"])
     def ekle():
-        tur = request.form.get("tur")
-        kategori = request.form.get("kategori", "").strip()
-        aciklama = request.form.get("aciklama", "").strip()
-        tarih = request.form.get("tarih") or date.today().isoformat()
-
-        try:
-            tutar = float(request.form.get("tutar", "").replace(",", "."))
-        except ValueError:
-            tutar = 0
-
-        if tur not in ("gelir", "gider"):
-            flash("Tür gelir ya da gider olmalı.")
-        elif tutar <= 0:
-            flash("Tutar sıfırdan büyük bir sayı olmalı.")
-        elif not kategori:
-            flash("Kategori seçin.")
+        veri, hata = formu_oku(request.form)
+        if hata:
+            flash(hata)
         else:
             conn = db.get_db()
             conn.execute(
                 "INSERT INTO islemler (tur, tutar, kategori, aciklama, tarih)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (tur, tutar, kategori, aciklama, tarih),
+                " VALUES (:tur, :tutar, :kategori, :aciklama, :tarih)",
+                veri,
             )
             conn.commit()
             flash("İşlem eklendi.")
 
         return redirect(url_for("index"))
 
-    # A5 (Arda): işlem silme ve düzenleme route'ları buraya gelecek.
+    def islem_getir(islem_id):
+        islem = db.get_db().execute(
+            "SELECT * FROM islemler WHERE id = ?", (islem_id,)
+        ).fetchone()
+        if islem is None:
+            abort(404)
+        return islem
+
+    @app.route("/duzenle/<int:islem_id>", methods=["GET", "POST"])
+    def duzenle(islem_id):
+        islem = islem_getir(islem_id)
+
+        if request.method == "POST":
+            veri, hata = formu_oku(request.form)
+            if hata:
+                flash(hata)
+                return render_template(
+                    "duzenle.html", islem=veri | {"id": islem_id}, kategoriler=KATEGORILER
+                )
+            conn = db.get_db()
+            conn.execute(
+                "UPDATE islemler SET tur = :tur, tutar = :tutar, kategori = :kategori,"
+                " aciklama = :aciklama, tarih = :tarih WHERE id = :id",
+                veri | {"id": islem_id},
+            )
+            conn.commit()
+            flash("İşlem güncellendi.")
+            return redirect(url_for("index"))
+
+        return render_template("duzenle.html", islem=islem, kategoriler=KATEGORILER)
+
+    @app.route("/sil/<int:islem_id>", methods=["POST"])
+    def sil(islem_id):
+        islem_getir(islem_id)
+        conn = db.get_db()
+        conn.execute("DELETE FROM islemler WHERE id = ?", (islem_id,))
+        conn.commit()
+        flash("İşlem silindi.")
+        return redirect(url_for("index"))
 
     return app
 

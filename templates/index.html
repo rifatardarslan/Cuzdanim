@@ -34,7 +34,7 @@
   {% if islemler %}
   <table>
     <thead>
-      <tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th class="sag">Tutar</th></tr>
+      <tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th class="sag">Tutar</th><th></th></tr>
     </thead>
     <tbody>
       {% for i in islemler %}
@@ -43,6 +43,13 @@
         <td>{{ i.kategori }}</td>
         <td>{{ i.aciklama or "" }}</td>
         <td class="sag {{ i.tur }}">{{ "+" if i.tur == "gelir" else "−" }}{{ "%.2f"|format(i.tutar) }} ₺</td>
+        <td class="islemler-butonlar">
+          <a href="{{ url_for('duzenle', islem_id=i.id) }}">Düzenle</a>
+          <form method="post" action="{{ url_for('sil', islem_id=i.id) }}"
+                onsubmit="return confirm('Bu işlem silinsin mi?')">
+            <button type="submit" class="sil">Sil</button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
