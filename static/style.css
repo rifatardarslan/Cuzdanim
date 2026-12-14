@@ -45,6 +45,12 @@ th { font-size: .8rem; color: #667; text-transform: uppercase; }
 .gelir { color: #1b7f3b; }
 .gider { color: #b3261e; }
 
+.islemler-butonlar { white-space: nowrap; text-align: right; }
+.islemler-butonlar form { display: inline; margin-left: 8px; }
+.islemler-butonlar a { color: #1f3a5f; font-size: .9rem; }
+button.sil { background: none; color: #b3261e; padding: 0; font-size: .9rem; }
+button.sil:hover { background: none; text-decoration: underline; }
+
 .flash { background: #e6f0fb; border: 1px solid #c5d6ea; padding: 8px 12px; border-radius: 6px; }
 .bos { color: #667; }
 
