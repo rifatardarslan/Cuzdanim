@@ -61,3 +61,42 @@ button.sil:hover { background: none; text-decoration: underline; }
   .form { grid-template-columns: 1fr 1fr; }
   .form .genis { grid-column: span 2; }
 }
+
+/* Özet sayfası (Cihan) */
+.ozet-ust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ozet-ust h2 { margin: 0; }
+
+.donem-sekme { display: flex; gap: 4px; }
+.donem-sekme a {
+  padding: 5px 12px;
+  border-radius: 5px;
+  color: #1f3a5f;
+  font-size: .9rem;
+  text-decoration: none;
+}
+.donem-sekme a:hover { background: #eef2f7; }
+.donem-sekme a.secili { background: #1f3a5f; color: #fff; }
+
+.ozet-kutular { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ozet-kutu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+}
+.ozet-kutu .etiket { font-size: .8rem; color: #667; text-transform: uppercase; }
+.ozet-kutu strong { font-size: 1.3rem; }
+.ozet-kutular + .bos { margin: 14px 0 0; }
+
+@media (max-width: 640px) {
+  .ozet-kutular { grid-template-columns: 1fr; }
+}

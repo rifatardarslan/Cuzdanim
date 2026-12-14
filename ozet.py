@@ -8,13 +8,86 @@ Yapılacaklar (GitHub Issue'larına bakın):
 
 Veritabanına erişmek için:  from db import get_db
 """
+import calendar
+from datetime import date, timedelta
+
 from flask import Blueprint, render_template, request
 
+from db import get_db
+
 bp = Blueprint("ozet", __name__)
+
+# Ay adlarını sistem diline (locale) bırakmıyoruz, her bilgisayarda Türkçe çıksın.
+AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+             "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+def donem_araligi(donem, gun):
+    """`gun`ü içeren dönemin ilk ve son gününü döner.
+
+    hafta: Pazartesi – Pazar
+    ay:    ayın 1'i – ayın son günü
+    """
+    if donem == "hafta":
+        baslangic = gun - timedelta(days=gun.weekday())  # weekday(): Pazartesi = 0
+        return baslangic, baslangic + timedelta(days=6)
+
+    son_gun = calendar.monthrange(gun.year, gun.month)[1]
+    return gun.replace(day=1), gun.replace(day=son_gun)
+
+
+def gun_ay(gun):
+    """2026-12-14 → "14 Aralık" """
+    return f"{gun.day} {AY_ADLARI[gun.month - 1]}"
+
+
+def donem_basligi(donem, baslangic, bitis):
+    """Sayfada gösterilecek dönem adı.
+
+    ay:                    "Aralık 2026"
+    hafta, aynı ay:        "14–20 Aralık 2026"
+    hafta, iki aya yayılan: "30 Kasım – 6 Aralık 2026"
+    hafta, iki yıla yayılan: "29 Aralık 2025 – 4 Ocak 2026"
+    """
+    if donem == "ay":
+        return f"{AY_ADLARI[baslangic.month - 1]} {baslangic.year}"
+    if baslangic.year != bitis.year:
+        return f"{gun_ay(baslangic)} {baslangic.year} – {gun_ay(bitis)} {bitis.year}"
+    if baslangic.month != bitis.month:
+        return f"{gun_ay(baslangic)} – {gun_ay(bitis)} {bitis.year}"
+    return f"{baslangic.day}–{gun_ay(bitis)} {bitis.year}"
+
+
+def toplamlar(baslangic, bitis):
+    """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
+    satir = get_db().execute(
+        "SELECT COALESCE(SUM(CASE WHEN tur = 'gelir' THEN tutar END), 0) AS gelir,"
+        "       COALESCE(SUM(CASE WHEN tur = 'gider' THEN tutar END), 0) AS gider,"
+        "       COUNT(*) AS adet"
+        " FROM islemler WHERE tarih BETWEEN ? AND ?",
+        (baslangic.isoformat(), bitis.isoformat()),
+    ).fetchone()
+    # Kuruşa yuvarla: 0.1 + 0.2 gibi toplamlar 0.30000000000000004 çıkmasın.
+    gelir = round(satir["gelir"], 2)
+    gider = round(satir["gider"], 2)
+    return {
+        "gelir": gelir,
+        "gider": gider,
+        "bakiye": round(gelir - gider, 2),
+        "adet": satir["adet"],
+    }
 
 
 @bp.route("/ozet")
 def ozet():
     donem = request.args.get("donem", "ay")  # "hafta" ya da "ay"
-    # TODO (C1): seçilen döneme ait işlemleri çekip toplamları hesapla.
-    return render_template("ozet.html", donem=donem)
+    if donem not in ("hafta", "ay"):
+        donem = "ay"
+
+    baslangic, bitis = donem_araligi(donem, date.today())
+    return render_template(
+        "ozet.html",
+        donem=donem,
+        baslik=donem_basligi(donem, baslangic, bitis),
+        toplam=toplamlar(baslangic, bitis),
+    )
