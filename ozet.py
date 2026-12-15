@@ -81,6 +81,17 @@ def komsu_donemler(donem, baslangic, bitis):
     return onceki, sonraki
 
 
+def sekme_gunu(donem, baslangic):
+    """Haftalık ↔ Aylık geçişinde öbür sekmede açılacak gün, gezilen dönem kaybolmasın diye.
+
+    hafta → ay: haftanın perşembesi. İki aya yayılan hafta, günlerinin çoğu hangi aydaysa o ayı açar.
+    ay → hafta: ayın ilk perşembesi. Günlerinin çoğu o ayda olan ilk hafta açılır.
+    """
+    if donem == "hafta":
+        return baslangic + timedelta(days=3)
+    return baslangic + timedelta(days=(3 - baslangic.weekday()) % 7)  # weekday(): Perşembe = 3
+
+
 def toplamlar(baslangic, bitis):
     """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
     satir = get_db().execute(
@@ -110,6 +121,7 @@ def ozet():
     gun = tarih_oku(request.args.get("tarih"))  # ör. /ozet?donem=ay&tarih=2026-11-01
     baslangic, bitis = donem_araligi(donem, gun)
     onceki, sonraki = komsu_donemler(donem, baslangic, bitis)
+    bugun_icinde = baslangic <= date.today() <= bitis
     return render_template(
         "ozet.html",
         donem=donem,
@@ -117,5 +129,7 @@ def ozet():
         toplam=toplamlar(baslangic, bitis),
         onceki=onceki.isoformat(),
         sonraki=sonraki.isoformat(),
-        bugun_icinde=baslangic <= date.today() <= bitis,
+        bugun_icinde=bugun_icinde,
+        # Bugünün dönemindeysek tarih gerekmez: öbür sekme de bugünü açar.
+        sekme_tarihi=None if bugun_icinde else sekme_gunu(donem, baslangic).isoformat(),
     )

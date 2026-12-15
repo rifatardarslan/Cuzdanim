@@ -7,9 +7,9 @@
   <div class="ozet-ust">
     <h2>{{ baslik }}</h2>
     <div class="donem-sekme">
-      <a href="{{ url_for('ozet.ozet', donem='hafta') }}"
+      <a href="{{ url_for('ozet.ozet', donem='hafta', tarih=sekme_tarihi) }}"
          {% if donem == "hafta" %}class="secili" aria-current="page"{% endif %}>Haftalık</a>
-      <a href="{{ url_for('ozet.ozet', donem='ay') }}"
+      <a href="{{ url_for('ozet.ozet', donem='ay', tarih=sekme_tarihi) }}"
          {% if donem == "ay" %}class="secili" aria-current="page"{% endif %}>Aylık</a>
     </div>
   </div>
