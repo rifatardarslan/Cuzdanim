@@ -109,9 +109,13 @@ def ozet():
 
     gun = tarih_oku(request.args.get("tarih"))  # ör. /ozet?donem=ay&tarih=2026-11-01
     baslangic, bitis = donem_araligi(donem, gun)
+    onceki, sonraki = komsu_donemler(donem, baslangic, bitis)
     return render_template(
         "ozet.html",
         donem=donem,
         baslik=donem_basligi(donem, baslangic, bitis),
         toplam=toplamlar(baslangic, bitis),
+        onceki=onceki.isoformat(),
+        sonraki=sonraki.isoformat(),
+        bugun_icinde=baslangic <= date.today() <= bitis,
     )

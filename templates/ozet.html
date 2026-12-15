@@ -14,6 +14,14 @@
     </div>
   </div>
 
+  <div class="donem-gezinme">
+    <a href="{{ url_for('ozet.ozet', donem=donem, tarih=onceki) }}">← Önceki</a>
+    {% if not bugun_icinde %}
+    <a href="{{ url_for('ozet.ozet', donem=donem) }}">{{ "Bu haftaya" if donem == "hafta" else "Bu aya" }} dön</a>
+    {% endif %}
+    <a href="{{ url_for('ozet.ozet', donem=donem, tarih=sonraki) }}">Sonraki →</a>
+  </div>
+
   <div class="ozet-kutular">
     <div class="ozet-kutu">
       <span class="etiket">Gelir</span>
