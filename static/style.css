@@ -97,6 +97,16 @@ button.sil:hover { background: none; text-decoration: underline; }
 .ozet-kutu strong { font-size: 1.3rem; }
 .ozet-kutular + .bos { margin: 14px 0 0; }
 
+.donem-gezinme {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: .9rem;
+}
+.donem-gezinme a { color: #1f3a5f; text-decoration: none; }
+.donem-gezinme a:hover { text-decoration: underline; }
+
 @media (max-width: 640px) {
   .ozet-kutular { grid-template-columns: 1fr; }
 }
