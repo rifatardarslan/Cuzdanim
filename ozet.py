@@ -58,6 +58,29 @@ def donem_basligi(donem, baslangic, bitis):
     return f"{baslangic.day}–{gun_ay(bitis)} {bitis.year}"
 
 
+def tarih_oku(metin):
+    """?tarih=YYYY-MM-DD değerini okur. Boş, hatalı ya da çok uç bir tarihse bugünü döner."""
+    try:
+        gun = date.fromisoformat(metin)
+    except (TypeError, ValueError):  # TypeError: parametre hiç yok (None)
+        return date.today()
+    # 0001 ya da 9999 yılında bir gün geri/ileri gitmek tarih sınırını aşar, hata verir.
+    if not 1900 <= gun.year <= 2999:
+        return date.today()
+    return gun
+
+
+def komsu_donemler(donem, baslangic, bitis):
+    """Önceki ve sonraki dönemin ilk günleri. Linklerde ?tarih= olarak kullanılır.
+
+    ay:    Aralık 2026 → (2026-11-01, 2027-01-01)
+    hafta: 14–20 Aralık 2026 → (2026-12-07, 2026-12-21)
+    """
+    onceki, _ = donem_araligi(donem, baslangic - timedelta(days=1))
+    sonraki = bitis + timedelta(days=1)  # dönemin ertesi günü zaten sonraki dönemin ilk günü
+    return onceki, sonraki
+
+
 def toplamlar(baslangic, bitis):
     """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
     satir = get_db().execute(
@@ -84,7 +107,8 @@ def ozet():
     if donem not in ("hafta", "ay"):
         donem = "ay"
 
-    baslangic, bitis = donem_araligi(donem, date.today())
+    gun = tarih_oku(request.args.get("tarih"))  # ör. /ozet?donem=ay&tarih=2026-11-01
+    baslangic, bitis = donem_araligi(donem, gun)
     return render_template(
         "ozet.html",
         donem=donem,
