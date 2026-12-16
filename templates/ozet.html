@@ -42,4 +42,34 @@
   <p class="bos">Bu dönemde işlem yok.</p>
   {% endif %}
 </section>
+
+{# Hiç işlem yoksa yukarıdaki kart zaten söylüyor, ikinci boş kart göstermiyoruz. #}
+{% if toplam.adet %}
+<section class="kart">
+  <h2>Kategoriye göre harcama</h2>
+  {% if dagilim %}
+  <table class="dagilim">
+    <thead>
+      <tr><th>Kategori</th><th class="sag">Tutar</th><th>Yüzde</th></tr>
+    </thead>
+    <tbody>
+      {% for k in dagilim %}
+      <tr>
+        <td>{{ k.kategori }}</td>
+        <td class="sag">{{ "%.2f"|format(k.toplam) }} ₺</td>
+        <td>
+          <div class="yuzde">
+            <div class="cubuk"><div style="width: {{ "%.1f"|format(k.yuzde) }}%"></div></div>
+            <span>%{{ "%.1f"|format(k.yuzde) }}</span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="bos">Bu dönemde harcama yok.</p>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}
