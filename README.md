@@ -19,6 +19,17 @@ flask --app app run --debug
 
 Tarayıcıda: http://127.0.0.1:5000
 
+## Testler
+
+```bash
+pip install -r requirements.txt   # pytest de kurulur
+pytest
+```
+
+Testler `tests/` klasöründe. Her test kendi geçici veritabanını kullanır, `cuzdan.sqlite`'a dokunmaz.
+"Bugün" testlerde hep 15 Aralık 2026 kabul edilir, sonuçlar çalıştırılan güne göre değişmez.
+PR açmadan önce `pytest` çalıştır, hepsi geçmeli.
+
 ## Dosyalar
 
 | Dosya | Ne işe yarar | Sorumlu |
@@ -27,6 +38,7 @@ Tarayıcıda: http://127.0.0.1:5000
 | `db.py`, `schema.sql` | SQLite bağlantısı ve tablolar | Arda |
 | `ozet.py`, `templates/ozet.html` | Haftalık / aylık özet, kategori dağılımı, bütçe | Cihan |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
+| `tests/`, `pytest.ini` | Otomatik testler (pytest) | Ortak |
 
 ## İş bölümü
 
