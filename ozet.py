@@ -112,6 +112,29 @@ def toplamlar(baslangic, bitis):
     }
 
 
+def kategori_dagilimi(baslangic, bitis):
+    """Dönemdeki giderlerin kategorilere dağılımı, en çok harcanan kategori önce.
+
+    [{"kategori": "Market", "toplam": 1240.75, "yuzde": 61.8}, ...]
+    Dönemde gider yoksa boş liste.
+    """
+    satirlar = get_db().execute(
+        "SELECT kategori, SUM(tutar) AS toplam FROM islemler"
+        " WHERE tur = 'gider' AND tarih BETWEEN ? AND ?"
+        " GROUP BY kategori ORDER BY toplam DESC, kategori",
+        (baslangic.isoformat(), bitis.isoformat()),
+    ).fetchall()
+    toplam_gider = sum(s["toplam"] for s in satirlar)  # satır yoksa 0, ama o zaman bölme de yok
+    return [
+        {
+            "kategori": s["kategori"],
+            "toplam": round(s["toplam"], 2),
+            "yuzde": s["toplam"] / toplam_gider * 100,
+        }
+        for s in satirlar
+    ]
+
+
 @bp.route("/ozet")
 def ozet():
     donem = request.args.get("donem", "ay")  # "hafta" ya da "ay"
@@ -127,6 +150,7 @@ def ozet():
         donem=donem,
         baslik=donem_basligi(donem, baslangic, bitis),
         toplam=toplamlar(baslangic, bitis),
+        dagilim=kategori_dagilimi(baslangic, bitis),
         onceki=onceki.isoformat(),
         sonraki=sonraki.isoformat(),
         bugun_icinde=bugun_icinde,
