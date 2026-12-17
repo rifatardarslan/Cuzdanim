@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 
 {% block content %}
+<section class="kart bakiye">
+  <span class="etiket">Mevcut bakiye</span>
+  {% set renk = "gelir" if bakiye.tutar > 0 else "gider" if bakiye.tutar < 0 else "" %}
+  <strong class="{{ renk }}">{{ "−" if bakiye.tutar < 0 }}{{ "%.2f"|format(bakiye.tutar|abs) }} ₺</strong>
+  <small>
+    Bugüne kadarki gelirler eksi giderler.
+    {% if bakiye.ileri_tarihli %}İleri tarihli {{ bakiye.ileri_tarihli }} işlem dahil değil.{% endif %}
+  </small>
+</section>
+
 <section class="kart">
   <h2>Yeni işlem</h2>
   <form method="post" action="{{ url_for('ekle') }}" class="form">

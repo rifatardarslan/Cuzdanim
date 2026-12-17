@@ -141,3 +141,9 @@ button.sil:hover { background: none; text-decoration: underline; }
 @media (max-width: 640px) {
   .ozet-kutular { grid-template-columns: 1fr; }
 }
+
+/* Ana sayfa: mevcut bakiye (Cihan) */
+.bakiye { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.bakiye .etiket { font-size: .8rem; color: #667; text-transform: uppercase; }
+.bakiye strong { font-size: 1.6rem; }
+.bakiye small { flex-basis: 100%; color: #667; }

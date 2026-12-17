@@ -113,6 +113,17 @@ def toplamlar(baslangic, bitis):
     }
 
 
+def mevcut_bakiye(bugun):
+    """Ana sayfadaki "Mevcut bakiye": bugüne kadarki (bugün dahil) bütün gelirler eksi giderler.
+
+    İleri tarihli işlemler (ör. gelecek ayın kirası) henüz gerçekleşmediği için bakiyeye katılmaz,
+    sadece sayıları döner: {"tutar": 1250.5, "ileri_tarihli": 2}
+    """
+    gecmis = toplamlar(date.min, bugun)
+    ileri = toplamlar(bugun + timedelta(days=1), date.max)
+    return {"tutar": gecmis["bakiye"], "ileri_tarihli": ileri["adet"]}
+
+
 def kategori_dagilimi(baslangic, bitis):
     """Dönemdeki giderlerin kategorilere dağılımı, en çok harcanan kategori önce.
 

@@ -6,6 +6,7 @@ from flask import Flask, abort, flash, redirect, render_template, request, url_f
 
 import db
 from ozet import bp as ozet_bp
+from ozet import mevcut_bakiye
 
 KATEGORILER = ["Market", "Fatura", "Ulaşım", "Yemek", "Eğlence", "Maaş", "Burs", "Diğer"]
 
@@ -71,6 +72,7 @@ def create_app():
             secili_kategori=secili_kategori,
             secili_tur=secili_tur,
             filtre_var=bool(kosullar),
+            bakiye=mevcut_bakiye(date.today()),  # filtreden bağımsız, bütün işlemler
         )
 
     @app.route("/ekle", methods=["POST"])
