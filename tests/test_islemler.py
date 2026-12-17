@@ -126,7 +126,6 @@ def test_alan_hic_gonderilmezse_kaydedilmez(client, islemler):
     assert islemler() == []
 
 
-@pytest.mark.xfail(reason="Bilinen hata: formu_oku() 'inf' ve 'nan' tutarlarını yakalamıyor (math.isfinite kontrolü eklenmeli)")
 @pytest.mark.parametrize("tutar", ["inf", "nan"])
 def test_sonsuz_ya_da_sayi_olmayan_tutar_kaydedilmez(client, islemler, tutar):
     cevap = client.post("/ekle", data=form(tutar=tutar), follow_redirects=True)
