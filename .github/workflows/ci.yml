@@ -1,0 +1,43 @@
+# GitHub Actions iş akışı: GitHub'a ne zaman, nerede ve ne çalıştıracağını söyler.
+# Sonuç Pull Request sayfasının altında görünür; kırmızıysa merge etmeden önce düzeltin.
+name: CI
+
+# Ne zaman çalışsın: main'e her push'ta ve her Pull Request'te.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Sadece kodu okuyabilsin, repoda bir şey değiştiremesin.
+permissions:
+  contents: read
+
+# Birbirinden bağımsız işler; GitHub ikisini aynı anda çalıştırır.
+jobs:
+  ruff:
+    name: Ruff
+    runs-on: ubuntu-latest  # GitHub'ın verdiği temiz bir Linux makine
+    steps:
+      - uses: actions/checkout@v7        # repodaki kodu makineye indir
+      - uses: actions/setup-python@v7    # Python kur
+        with:
+          python-version: "3.13"
+          cache: pip                     # paketleri bir sonraki sefere sakla, daha hızlı kurulsun
+      - run: pip install -r requirements.txt
+      - run: ruff check --output-format=github .
+
+  pytest:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false  # bir Python sürümünde hata çıksa da öbürü sonuna kadar çalışsın
+      matrix:
+        python-version: ["3.12", "3.13"]  # testler her iki sürümde ayrı ayrı çalışır
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest

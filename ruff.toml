@@ -1,5 +1,5 @@
 # Ruff: Python kod denetimi. Çalıştırma:  ruff check .
-# PR açmadan önce çalıştırın, hatasız geçmeli (bkz. README.md ve AGENTS.md).
+# PR açmadan önce çalıştırın, hatasız geçmeli. GitHub Actions da her PR'da çalıştırır (.github/workflows/ci.yml).
 line-length = 120
 target-version = "py312"
 
