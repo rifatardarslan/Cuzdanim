@@ -9,9 +9,10 @@ Yapılacaklar (GitHub Issue'larına bakın):
 Veritabanına erişmek için:  from db import get_db
 """
 import calendar
+import math
 from datetime import date, timedelta
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from db import get_db
 
@@ -133,6 +134,76 @@ def kategori_dagilimi(baslangic, bitis):
         }
         for s in satirlar
     ]
+
+
+YAKLASMA_YUZDESI = 80  # limitin bu yüzdesi harcanınca "limite yaklaşıyorsun" uyarısı
+
+
+def ay_anahtari(gun):
+    """2026-12-15 → "2026-12" (butce tablosundaki ay)"""
+    return f"{gun.year:04d}-{gun.month:02d}"
+
+
+def ay_oku(metin):
+    """Formdaki "YYYY-MM" değerini ayın ilk günü olarak okur; hatalıysa None."""
+    try:
+        gun = date.fromisoformat(f"{metin}-01")
+    except (TypeError, ValueError):
+        return None
+    if not 1900 <= gun.year <= 2999:
+        return None
+    return gun
+
+
+def butce_durumu(gun):
+    """`gun`ün ayının bütçe durumu. O ay için limit girilmemişse None.
+
+    {"limit": 5000, "harcanan": 4200, "kalan": 800, "yuzde": 84.0, "asildi": False, "yaklasti": True}
+    """
+    satir = get_db().execute("SELECT limit_tutar FROM butce WHERE ay = ?", (ay_anahtari(gun),)).fetchone()
+    if satir is None:
+        return None
+
+    limit = satir["limit_tutar"]
+    harcanan = toplamlar(*donem_araligi("ay", gun))["gider"]
+    yuzde = harcanan / limit * 100
+    asildi = harcanan > limit  # limite tam eşit harcama aşım sayılmaz
+    return {
+        "limit": limit,
+        "harcanan": harcanan,
+        "kalan": round(limit - harcanan, 2),
+        "yuzde": yuzde,
+        "asildi": asildi,
+        "yaklasti": not asildi and yuzde >= YAKLASMA_YUZDESI,
+    }
+
+
+@bp.route("/ozet/butce", methods=["POST"])
+def butce_kaydet():
+    """Bir ayın harcama limitini kaydeder; o ay için limit varsa günceller."""
+    ay = ay_oku(request.form.get("ay"))
+    if ay is None:
+        flash("Ay geçersiz.")
+        return redirect(url_for("ozet.ozet", donem="ay"))
+
+    try:
+        limit = round(float(request.form.get("limit", "").replace(",", ".")), 2)
+    except ValueError:
+        limit = 0
+    # "inf" / "nan" da float() ile sayıya çevrilebiliyor, onları da reddet (app.py'deki gibi).
+    if not math.isfinite(limit) or limit <= 0:
+        flash("Limit sıfırdan büyük bir sayı olmalı.")
+    else:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO butce (ay, limit_tutar) VALUES (?, ?)"
+            " ON CONFLICT (ay) DO UPDATE SET limit_tutar = excluded.limit_tutar",
+            (ay_anahtari(ay), limit),
+        )
+        conn.commit()
+        flash("Bütçe limiti kaydedildi.")
+
+    return redirect(url_for("ozet.ozet", donem="ay", tarih=ay.isoformat()))
 
 
 @bp.route("/ozet")
