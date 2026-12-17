@@ -113,6 +113,30 @@ button.sil:hover { background: none; text-decoration: underline; }
 .yuzde span { min-width: 3.5em; text-align: right; font-size: .85rem; color: #667; }
 .cubuk { flex: 1; height: 8px; background: #eef2f7; border-radius: 4px; overflow: hidden; }
 .cubuk div { height: 100%; min-width: 2px; background: #1f3a5f; border-radius: 4px; }
+.cubuk.yaklasti div { background: #c77d0a; }
+.cubuk.asildi div { background: #b3261e; }
+
+.uyari {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid #f5c2bd;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #8c1d18;
+}
+.uyari.yaklasti { border-color: #f3d19e; background: #fff4e0; color: #7a4b00; }
+.uyari a { margin-left: 6px; color: inherit; font-weight: 600; }
+
+.butce-durum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.kart > .cubuk { height: 10px; }
+.butce-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
+.butce-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
 
 @media (max-width: 640px) {
   .ozet-kutular { grid-template-columns: 1fr; }

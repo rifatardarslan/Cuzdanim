@@ -9,4 +9,10 @@ CREATE TABLE islemler (
     tarih     TEXT    NOT NULL  -- YYYY-MM-DD
 );
 
--- C4 (Cihan): aylık bütçe limiti için 'butce' tablosu buraya eklenecek.
+DROP TABLE IF EXISTS butce;
+
+-- C4 (Cihan): her ay için en fazla bir harcama limiti.
+CREATE TABLE butce (
+    ay           TEXT PRIMARY KEY,  -- YYYY-MM
+    limit_tutar  REAL NOT NULL CHECK (limit_tutar > 0)
+);
