@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import date
 
@@ -24,7 +25,8 @@ def formu_oku(form):
 
     if veri["tur"] not in ("gelir", "gider"):
         return veri, "Tür gelir ya da gider olmalı."
-    if veri["tutar"] <= 0:
+    # "inf" ve "nan" da float() ile sayıya çevrilebiliyor, onları da reddet.
+    if not math.isfinite(veri["tutar"]) or veri["tutar"] <= 0:
         return veri, "Tutar sıfırdan büyük bir sayı olmalı."
     if not veri["kategori"]:
         return veri, "Kategori seçin."
