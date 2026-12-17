@@ -1,0 +1,25 @@
+# Ruff: Python kod denetimi. Çalıştırma:  ruff check .
+# PR açmadan önce çalıştırın, hatasız geçmeli. GitHub Actions da her PR'da çalıştırır (.github/workflows/ci.yml).
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = [
+    "E", "W",  # pycodestyle: yazım düzeni
+    "F",       # pyflakes: kullanılmayan import / değişken, tanımsız ad
+    "I",       # import sırası
+    "B",       # bugbear: sık yapılan hatalar
+    "UP",      # eski Python sözdizimi yerine yenisi
+    "SIM",     # sadeleştirilebilir kod
+    "C4",      # list / dict / set comprehension
+    "PIE",     # gereksiz kod
+    "RUF",     # ruff'ın kendi kuralları
+]
+ignore = [
+    # Türkçe metinlerdeki ı, – ve − karakterlerini "karıştırılabilir harf" sayıp hata vermesin.
+    "RUF001", "RUF002", "RUF003",
+]
+
+[lint.per-file-ignores]
+# Var olan testler sadece elle değiştirilir (AGENTS.md); uzun assert satırları serbest.
+"tests/**" = ["E501"]
