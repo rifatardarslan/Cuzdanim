@@ -216,6 +216,8 @@ def ozet():
     baslangic, bitis = donem_araligi(donem, gun)
     onceki, sonraki = komsu_donemler(donem, baslangic, bitis)
     bugun_icinde = baslangic <= date.today() <= bitis
+    # Bütçe aylık: haftalık görünümde haftanın çoğunun düştüğü ayın bütçesine bakılır.
+    butce_ayi = baslangic if donem == "ay" else sekme_gunu("hafta", baslangic)
     return render_template(
         "ozet.html",
         donem=donem,
@@ -227,4 +229,8 @@ def ozet():
         bugun_icinde=bugun_icinde,
         # Bugünün dönemindeysek tarih gerekmez: öbür sekme de bugünü açar.
         sekme_tarihi=None if bugun_icinde else sekme_gunu(donem, baslangic).isoformat(),
+        butce=butce_durumu(butce_ayi),
+        butce_ay=ay_anahtari(butce_ayi),
+        butce_ay_basligi=donem_basligi("ay", butce_ayi, butce_ayi),
+        butce_ay_tarihi=butce_ayi.replace(day=1).isoformat(),
     )

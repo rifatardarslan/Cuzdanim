@@ -22,6 +22,18 @@
     <a href="{{ url_for('ozet.ozet', donem=donem, tarih=sonraki) }}">Sonraki →</a>
   </div>
 
+  {% if butce and butce.asildi %}
+  <p class="uyari">
+    {{ butce_ay_basligi }} bütçe limiti aşıldı: {{ "%.2f"|format(-butce.kalan) }} ₺ fazla harcandı.
+    {% if donem == "hafta" %}<a href="{{ url_for('ozet.ozet', donem='ay', tarih=butce_ay_tarihi) }}">Aylık bütçe</a>{% endif %}
+  </p>
+  {% elif butce and butce.yaklasti %}
+  <p class="uyari yaklasti">
+    {{ butce_ay_basligi }} bütçesinin %{{ "%.1f"|format(butce.yuzde) }} kısmı kullanıldı, kalan {{ "%.2f"|format(butce.kalan) }} ₺.
+    {% if donem == "hafta" %}<a href="{{ url_for('ozet.ozet', donem='ay', tarih=butce_ay_tarihi) }}">Aylık bütçe</a>{% endif %}
+  </p>
+  {% endif %}
+
   <div class="ozet-kutular">
     <div class="ozet-kutu">
       <span class="etiket">Gelir</span>
@@ -42,6 +54,30 @@
   <p class="bos">Bu dönemde işlem yok.</p>
   {% endif %}
 </section>
+
+{% if donem == "ay" %}
+<section class="kart">
+  <h2>Aylık bütçe</h2>
+  {% if butce %}
+  <div class="butce-durum">
+    <span>Harcanan <strong>{{ "%.2f"|format(butce.harcanan) }} ₺</strong> / {{ "%.2f"|format(butce.limit) }} ₺</span>
+    <span>Kalan <strong class="{{ 'gider' if butce.kalan < 0 else 'gelir' }}">{{ "−" if butce.kalan < 0 }}{{ "%.2f"|format(butce.kalan|abs) }} ₺</strong></span>
+  </div>
+  <div class="cubuk{{ ' asildi' if butce.asildi else ' yaklasti' if butce.yaklasti else '' }}">
+    <div style="width: {{ "%.1f"|format([butce.yuzde, 100]|min) }}%"></div>
+  </div>
+  {% else %}
+  <p class="bos">{{ butce_ay_basligi }} için bütçe limiti yok.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('ozet.butce_kaydet') }}" class="butce-form">
+    <input type="hidden" name="ay" value="{{ butce_ay }}">
+    <label>Aylık limit (₺)
+      <input type="number" name="limit" step="0.01" min="0.01" value="{{ '%.2f'|format(butce.limit) if butce else '' }}" required>
+    </label>
+    <button type="submit">{{ "Limiti güncelle" if butce else "Limiti kaydet" }}</button>
+  </form>
+</section>
+{% endif %}
 
 {# Hiç işlem yoksa yukarıdaki kart zaten söylüyor, ikinci boş kart göstermiyoruz. #}
 {% if toplam.adet %}
