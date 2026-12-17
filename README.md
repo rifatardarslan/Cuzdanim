@@ -19,6 +19,17 @@ flask --app app run --debug
 
 Tarayıcıda: http://127.0.0.1:5000
 
+## Testler
+
+```bash
+pip install -r requirements.txt   # pytest de kurulur
+pytest
+```
+
+Testler `tests/` klasöründe. Her test kendi geçici veritabanını kullanır, `cuzdan.sqlite`'a dokunmaz.
+"Bugün" testlerde hep 15 Aralık 2026 kabul edilir, sonuçlar çalıştırılan güne göre değişmez.
+PR açmadan önce `pytest` çalıştır, hepsi geçmeli.
+
 ## Dosyalar
 
 | Dosya | Ne işe yarar | Sorumlu |
@@ -27,6 +38,8 @@ Tarayıcıda: http://127.0.0.1:5000
 | `db.py`, `schema.sql` | SQLite bağlantısı ve tablolar | Arda |
 | `ozet.py`, `templates/ozet.html` | Haftalık / aylık özet, kategori dağılımı, bütçe | Cihan |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
+| `tests/`, `pytest.ini` | Otomatik testler (pytest) | Ortak |
+| `AGENTS.md`, `CLAUDE.md` | Kod yazma ve test kuralları (kod asistanları da okur) | Ortak |
 
 ## İş bölümü
 
@@ -40,9 +53,11 @@ Görevler [Issues](https://github.com/rifatardarslan/Cuzdanim/issues) sekmesinde
 1. Güncel kodu al: `git checkout main` ve `git pull`
 2. Kendi işin için branch aç: `git checkout -b feature/ozet-sayfasi`
 3. Kodunu yaz, sık sık commit et: `git add .` ve `git commit -m "Özet sayfasına toplam gider eklendi"`
-4. Branch'i gönder: `git push -u origin feature/ozet-sayfasi`
-5. GitHub'da **Pull Request** aç, açıklamaya `Closes #3` gibi issue numarasını yaz.
-6. Diğer kişi PR'ı inceler, yorum yapar ve **merge** eder.
+4. Değişikliğin için test yaz (`tests/test_<konu>.py`, yeni dosya) ve `pytest` çalıştır, hepsi geçmeli.
+5. Branch'i gönder: `git push -u origin feature/ozet-sayfasi`
+6. GitHub'da **Pull Request** aç, açıklamaya `Closes #3` gibi issue numarasını ve pytest sonucunu yaz.
+7. Diğer kişi PR'ı inceler, yorum yapar ve **merge** eder.
 
 `main`'e doğrudan push yapmıyoruz; her değişiklik PR ile girer.
+Kod yazma ve test kurallarının tamamı `AGENTS.md`'de. Yapay zeka kod asistanları (Claude Code, Cursor, Copilot, Codex) bu dosyayı kendiliğinden okur.
 `schema.sql` değişirse `flask --app app init-db` komutunu tekrar çalıştır (eski veriler silinir).
