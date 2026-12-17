@@ -14,6 +14,7 @@ Flask + SQLite, Python 3.12+. Kurulum, çalıştırma ve testler: `README.md`.
 | `ozet.py`, `templates/ozet.html` | Özet sayfası (blueprint `ozet`) | Cihan |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | pytest testleri | Ortak |
+| `ruff.toml`, `.github/workflows/ci.yml` | Kod denetimi (ruff) ve GitHub Actions | Ortak |
 
 Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayrıca belirt.
 
@@ -27,6 +28,8 @@ Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayr�
 - Kullanıcıya mesajlar `flash()` ile, kısa Türkçe cümlelerle verilir.
 - Kullanıcı girdisi doğrulanır (tür, tutar > 0, boş alanlar, tarih). Hatalı girdi sunucu hatası (500) vermemeli.
 - `schema.sql` değişirse PR açıklamasına yaz: `flask --app app init-db` tekrar çalıştırılmalı, eski veriler silinir.
+- `ruff check .` hatasız geçmeli (ayarlar `ruff.toml`'da). `ruff check --fix` ve `ruff format` sadece kendi değiştirdiğin dosyalara uygulanır,
+  var olan test dosyalarına asla. Bir kuralı susturmak için `# noqa` ya da `ruff.toml` değişikliği gerekiyorsa nedenini PR'a yaz.
 
 ## Test kuralları (zorunlu)
 
@@ -49,4 +52,5 @@ Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayr�
 - Commit mesajları kısa, Türkçe ve ne yapıldığını söyler: "Özet sayfasına toplam gider eklendi".
 - Commit ve PR'lara yapay zeka imzası eklenmez (`Co-Authored-By: ...`, "Generated with ..." gibi satırlar yok). Projede katkıda bulunan olarak sadece ekip üyeleri görünür.
 - PR açıklaması: `Closes #N`, `## Ne değişti`, `## Nasıl denenir`, pytest sonucu.
+- GitHub Actions (`.github/workflows/ci.yml`) her PR'da `ruff check` ve `pytest` çalıştırır. Kontroller yeşil olmadan merge edilmez.
 - PR'ı diğer ekip üyesi inceler ve merge eder.
