@@ -14,7 +14,7 @@ Flask + SQLite, Python 3.12+. Kurulum, çalıştırma ve testler: `README.md`.
 | `ozet.py`, `templates/ozet.html` | Özet sayfası (blueprint `ozet`) | Cihan |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | pytest testleri | Ortak |
-| `ruff.toml`, `.github/workflows/ci.yml` | Kod denetimi (ruff) ve GitHub Actions | Ortak |
+| `ruff.toml` | Kod denetimi (ruff) ayarları | Ortak |
 
 Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayrıca belirt.
 
@@ -51,6 +51,5 @@ Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayr�
 - `main`'e doğrudan push yok. Her iş kendi branch'inde: `feature/<kisa-ad>`.
 - Commit mesajları kısa, Türkçe ve ne yapıldığını söyler: "Özet sayfasına toplam gider eklendi".
 - Commit ve PR'lara yapay zeka imzası eklenmez (`Co-Authored-By: ...`, "Generated with ..." gibi satırlar yok). Projede katkıda bulunan olarak sadece ekip üyeleri görünür.
-- PR açıklaması: `Closes #N`, `## Ne değişti`, `## Nasıl denenir`, pytest sonucu.
-- GitHub Actions (`.github/workflows/ci.yml`) her PR'da `ruff check` ve `pytest` çalıştırır. Kontroller yeşil olmadan merge edilmez.
+- PR açıklaması: `Closes #N`, `## Ne değişti`, `## Nasıl denenir`, pytest ve `ruff check .` sonucu.
 - PR'ı diğer ekip üyesi inceler ve merge eder.

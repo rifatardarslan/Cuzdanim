@@ -37,8 +37,7 @@ ruff check .         # hataları listeler
 ruff check --fix .   # düzeltilebilenleri kendisi düzeltir
 ```
 
-Ayarlar `ruff.toml`'da. GitHub Actions her push'ta ve her Pull Request'te `ruff check` ve `pytest` çalıştırır
-(`.github/workflows/ci.yml`). Sonuç PR sayfasının altında görünür; kırmızıysa merge etmeden önce düzelt.
+Ayarlar `ruff.toml`'da. PR açmadan önce `ruff check .` çalıştır, hatasız geçmeli.
 
 ## Dosyalar
 
@@ -50,7 +49,7 @@ Ayarlar `ruff.toml`'da. GitHub Actions her push'ta ve her Pull Request'te `ruff 
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | Otomatik testler (pytest) | Ortak |
 | `AGENTS.md`, `CLAUDE.md` | Kod yazma ve test kuralları (kod asistanları da okur) | Ortak |
-| `ruff.toml`, `.github/workflows/ci.yml` | Kod denetimi ayarları ve GitHub Actions (ruff + pytest) | Ortak |
+| `ruff.toml` | Kod denetimi (ruff) ayarları | Ortak |
 
 ## İş bölümü
 
@@ -66,9 +65,8 @@ Görevler [Issues](https://github.com/rifatardarslan/Cuzdanim/issues) sekmesinde
 3. Kodunu yaz, sık sık commit et: `git add .` ve `git commit -m "Özet sayfasına toplam gider eklendi"`
 4. Değişikliğin için test yaz (`tests/test_<konu>.py`, yeni dosya), `pytest` ve `ruff check .` çalıştır, ikisi de temiz çıkmalı.
 5. Branch'i gönder: `git push -u origin feature/ozet-sayfasi`
-6. GitHub'da **Pull Request** aç, açıklamaya `Closes #3` gibi issue numarasını ve pytest sonucunu yaz.
-7. GitHub Actions kontrollerinin (Ruff, pytest) yeşil olduğuna bak.
-8. Diğer kişi PR'ı inceler, yorum yapar ve **merge** eder.
+6. GitHub'da **Pull Request** aç, açıklamaya `Closes #3` gibi issue numarasını, pytest ve ruff sonucunu yaz.
+7. Diğer kişi PR'ı inceler, yorum yapar ve **merge** eder.
 
 `main`'e doğrudan push yapmıyoruz; her değişiklik PR ile girer.
 Kod yazma ve test kurallarının tamamı `AGENTS.md`'de. Yapay zeka kod asistanları (Claude Code, Cursor, Copilot, Codex) bu dosyayı kendiliğinden okur.
