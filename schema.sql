@@ -16,3 +16,14 @@ CREATE TABLE butce (
     ay           TEXT PRIMARY KEY,  -- YYYY-MM
     limit_tutar  REAL NOT NULL CHECK (limit_tutar > 0)
 );
+
+DROP TABLE IF EXISTS kullanicilar;
+
+-- C5 (Cihan): kayıtlı kullanıcılar. E-posta küçük harfle saklanır ve tekrar edemez.
+CREATE TABLE kullanicilar (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ad          TEXT NOT NULL,
+    soyad       TEXT NOT NULL,
+    eposta      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    sifre_hash  TEXT NOT NULL  -- werkzeug.security ile, şifrenin kendisi saklanmaz
+);
