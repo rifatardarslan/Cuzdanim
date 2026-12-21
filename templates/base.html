@@ -12,6 +12,16 @@
       <a class="logo" href="{{ url_for('index') }}">Cüzdanım</a>
       <a href="{{ url_for('index') }}">İşlemler</a>
       <a href="{{ url_for('ozet.ozet') }}">Özet</a>
+      {# Hesap menüsü: C6 için sade hali, asıl tasarım A8'de (Arda). Çıkış link değil POST formu olmalı. #}
+      {% if g.kullanici %}
+        <span class="kullanici">{{ g.kullanici.ad }} {{ g.kullanici.soyad }}</span>
+        <form method="post" action="{{ url_for('hesap.cikis') }}" class="cikis">
+          <button type="submit">Çıkış</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('hesap.giris') }}">Giriş</a>
+        <a href="{{ url_for('hesap.kayit') }}">Kayıt ol</a>
+      {% endif %}
     </nav>
   </header>
 

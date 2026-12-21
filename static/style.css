@@ -147,3 +147,9 @@ button.sil:hover { background: none; text-decoration: underline; }
 .bakiye .etiket { font-size: .8rem; color: #667; text-transform: uppercase; }
 .bakiye strong { font-size: 1.6rem; }
 .bakiye small { flex-basis: 100%; color: #667; }
+
+/* Hesap menüsü (Cihan; sade hali, A8'de Arda yeniden tasarlayacak) */
+nav .kullanici { color: #fff; }
+nav form.cikis { margin: 0; }
+nav form.cikis button { background: none; padding: 0; color: #dfe7f1; }
+nav form.cikis button:hover { background: none; color: #fff; }

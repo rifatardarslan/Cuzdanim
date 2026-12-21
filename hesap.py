@@ -12,7 +12,7 @@ import re
 import sqlite3
 
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_db
 
@@ -24,6 +24,9 @@ EN_UZUN_EPOSTA = 254
 # Kaba bir kontrol: boşluksuz, tek @, @'den sonra en az bir nokta. Adresin gerçekten var olduğunu
 # ancak oraya e-posta göndererek anlayabiliriz; burada sadece yazım hatalarını yakalıyoruz.
 EPOSTA_KALIBI = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+# Girişte e-posta bulunamazsa şifre bununla karşılaştırılır. Böylece cevabın süresinden
+# adresin kayıtlı olup olmadığı anlaşılmaz (hash hesaplamak zaman alıyor).
+SAHTE_HASH = generate_password_hash("kayitli-olmayan-hesap")
 
 
 @bp.before_app_request
@@ -42,6 +45,11 @@ def kullaniciyi_yukle():
         g.kullanici = dict(satir)
 
 
+def eposta_duzelt(metin):
+    """E-postalar küçük harfle ve boşluksuz saklanır: " Ayse@Example.com " → "ayse@example.com" """
+    return metin.strip().lower()
+
+
 def tek_bosluk(metin):
     """Baştaki, sondaki ve aradaki fazla boşlukları atar: "  Ayşe   Nur " → "Ayşe Nur" """
     return " ".join(metin.split())
@@ -55,7 +63,7 @@ def kayit_formunu_oku(form):
     veri = {
         "ad": tek_bosluk(form.get("ad", "")),
         "soyad": tek_bosluk(form.get("soyad", "")),
-        "eposta": form.get("eposta", "").strip().lower(),
+        "eposta": eposta_duzelt(form.get("eposta", "")),
     }
     sifre = form.get("sifre", "")
 
@@ -106,3 +114,38 @@ def kayit():
 
     flash(hata)
     return render_template("kayit.html", form=veri), 400
+
+
+@bp.route("/giris", methods=["GET", "POST"])
+def giris():
+    if g.kullanici is not None:
+        return redirect(url_for("index"))
+
+    if request.method == "GET":
+        return render_template("giris.html", form={})
+
+    eposta = eposta_duzelt(request.form.get("eposta", ""))
+    sifre = request.form.get("sifre", "")
+    if not eposta or not sifre:
+        hata = "E-posta ve şifrenizi yazın."
+    else:
+        kullanici = get_db().execute(
+            "SELECT id, ad, sifre_hash FROM kullanicilar WHERE eposta = ?", (eposta,)
+        ).fetchone()
+        sifre_dogru = check_password_hash(kullanici["sifre_hash"] if kullanici else SAHTE_HASH, sifre)
+        if kullanici is not None and sifre_dogru:
+            oturum_ac(kullanici["id"])
+            flash(f"Hoş geldiniz, {kullanici['ad']}.")
+            return redirect(url_for("index"))
+        # Hangisinin yanlış olduğunu söylemiyoruz: kayıtlı adresler bu sayfadan öğrenilemesin.
+        hata = "E-posta ya da şifre hatalı."
+
+    flash(hata)
+    return render_template("giris.html", form={"eposta": eposta}), 400
+
+
+@bp.route("/cikis", methods=["POST"])
+def cikis():
+    session.clear()
+    flash("Çıkış yaptınız.")
+    return redirect(url_for("hesap.giris"))
