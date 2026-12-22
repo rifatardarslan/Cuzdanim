@@ -1,28 +1,36 @@
 {% extends "base.html" %}
-{# C5 için sade sayfa. Asıl tasarımı Arda yapacak (A7); alan adlarını değiştirme: README "İş bölümü". #}
+{# A7 (Arda). Alan adları README "İş bölümü"ndeki sözleşmede: ad, soyad, eposta, sifre, sifre_tekrar. #}
 
 {% block title %}Kayıt ol · Cüzdanım{% endblock %}
 
 {% block content %}
-<section class="kart">
+<section class="kart hesap-kart">
   <h2>Kayıt ol</h2>
-  <form method="post" class="form">
-    <label>Ad
-      <input type="text" name="ad" maxlength="50" value="{{ form.ad }}" autocomplete="given-name" required>
-    </label>
-    <label>Soyad
-      <input type="text" name="soyad" maxlength="50" value="{{ form.soyad }}" autocomplete="family-name" required>
-    </label>
-    <label class="genis">E-posta
+  <p class="hesap-alt">Gelir ve giderlerini takip etmek için bir hesap aç.</p>
+
+  <form method="post" class="hesap-form">
+    <div class="yan-yana">
+      <label>Ad
+        <input type="text" name="ad" maxlength="50" value="{{ form.ad }}" autocomplete="given-name" required
+               {% if not form %}autofocus{% endif %}>
+      </label>
+      <label>Soyad
+        <input type="text" name="soyad" maxlength="50" value="{{ form.soyad }}" autocomplete="family-name" required>
+      </label>
+    </div>
+    <label>E-posta
       <input type="email" name="eposta" maxlength="254" value="{{ form.eposta }}" autocomplete="email" required>
     </label>
-    <label>Şifre (en az 8 karakter)
-      <input type="password" name="sifre" minlength="8" autocomplete="new-password" required>
+    <label>Şifre
+      <input type="password" name="sifre" minlength="8" autocomplete="new-password" required aria-describedby="sifre-ipucu">
+      <small id="sifre-ipucu">En az 8 karakter.</small>
     </label>
     <label>Şifre (tekrar)
       <input type="password" name="sifre_tekrar" minlength="8" autocomplete="new-password" required>
     </label>
     <button type="submit">Kayıt ol</button>
   </form>
+
+  <p class="hesap-gecis">Hesabın var mı? <a href="{{ url_for('hesap.giris') }}">Giriş yap</a></p>
 </section>
 {% endblock %}
