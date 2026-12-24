@@ -1,5 +1,6 @@
 import math
 import os
+import secrets
 from datetime import date
 
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
@@ -9,6 +10,32 @@ from ozet import bp as ozet_bp
 from ozet import mevcut_bakiye
 
 KATEGORILER = ["Market", "Fatura", "Ulaşım", "Yemek", "Eğlence", "Maaş", "Burs", "Diğer"]
+
+
+def gizli_anahtar(klasor):
+    """Oturum çerezlerini imzalayan anahtar. Repoda durmaz, yoksa çerezler taklit edilebilir.
+
+    Önce SECRET_KEY ortam değişkenine bakar. Yoksa `klasor`/secret_key dosyasını okur;
+    o da yoksa ilk çalıştırmada rastgele bir anahtar üretip oraya yazar. Böylece uygulama
+    yeniden başlayınca anahtar değişmez, açık oturumlar kapanmaz.
+    """
+    if os.environ.get("SECRET_KEY"):
+        return os.environ["SECRET_KEY"]
+
+    dosya = os.path.join(klasor, "secret_key")
+    try:
+        with open(dosya, encoding="utf-8") as f:
+            anahtar = f.read().strip()
+        if anahtar:
+            return anahtar
+    except FileNotFoundError:
+        pass
+
+    anahtar = secrets.token_hex(32)
+    os.makedirs(klasor, exist_ok=True)
+    with open(dosya, "w", encoding="utf-8") as f:
+        f.write(anahtar)
+    return anahtar
 
 
 def formu_oku(form):
@@ -37,7 +64,7 @@ def formu_oku(form):
 def create_app():
     app = Flask(__name__)
     app.config.from_mapping(
-        SECRET_KEY="gelistirme-anahtari",
+        SECRET_KEY=gizli_anahtar(app.instance_path),  # instance/secret_key, .gitignore'da
         DATABASE=os.path.join(app.root_path, "cuzdan.sqlite"),
     )
 
