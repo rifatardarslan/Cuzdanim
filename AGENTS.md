@@ -12,6 +12,8 @@ Flask + SQLite, Python 3.12+. Kurulum, çalıştırma ve testler: `README.md`.
 | `app.py` | İşlem ekleme, listeleme, düzenleme, silme, filtre | Arda |
 | `db.py`, `schema.sql` | Veritabanı bağlantısı ve tablolar | Arda |
 | `ozet.py`, `templates/ozet.html` | Özet sayfası (blueprint `ozet`) | Cihan |
+| `hesap.py` | Kayıt, giriş, ayarlar arka ucu (blueprint `hesap`, 2. aşama, README "İş bölümü") | Cihan |
+| `templates/kayit.html`, `templates/giris.html`, `templates/ayarlar.html` | Hesap sayfalarının arayüzü (2. aşama) | Arda |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | pytest testleri | Ortak |
 | `ruff.toml` | Kod denetimi (ruff) ayarları | Ortak |
