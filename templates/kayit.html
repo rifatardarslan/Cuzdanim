@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{# C5 için sade sayfa. Asıl tasarımı Arda yapacak (A7); alan adlarını değiştirme: README "İş bölümü". #}
+
+{% block title %}Kayıt ol · Cüzdanım{% endblock %}
+
+{% block content %}
+<section class="kart">
+  <h2>Kayıt ol</h2>
+  <form method="post" class="form">
+    <label>Ad
+      <input type="text" name="ad" maxlength="50" value="{{ form.ad }}" autocomplete="given-name" required>
+    </label>
+    <label>Soyad
+      <input type="text" name="soyad" maxlength="50" value="{{ form.soyad }}" autocomplete="family-name" required>
+    </label>
+    <label class="genis">E-posta
+      <input type="email" name="eposta" maxlength="254" value="{{ form.eposta }}" autocomplete="email" required>
+    </label>
+    <label>Şifre (en az 8 karakter)
+      <input type="password" name="sifre" minlength="8" autocomplete="new-password" required>
+    </label>
+    <label>Şifre (tekrar)
+      <input type="password" name="sifre_tekrar" minlength="8" autocomplete="new-password" required>
+    </label>
+    <button type="submit">Kayıt ol</button>
+  </form>
+</section>
+{% endblock %}

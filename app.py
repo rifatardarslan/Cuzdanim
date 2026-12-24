@@ -6,6 +6,7 @@ from datetime import date
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 import db
+from hesap import bp as hesap_bp
 from ozet import bp as ozet_bp
 from ozet import mevcut_bakiye
 
@@ -70,6 +71,7 @@ def create_app():
 
     db.init_app(app)
     app.register_blueprint(ozet_bp)
+    app.register_blueprint(hesap_bp)
 
     @app.route("/")
     def index():

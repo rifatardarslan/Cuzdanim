@@ -53,6 +53,8 @@ gizli görünebilir; VS Code'da görünür.)
 | `app.py` | Uygulama, işlem ekleme / listeleme / düzenleme / silme | Arda |
 | `db.py`, `schema.sql` | SQLite bağlantısı ve tablolar | Arda |
 | `ozet.py`, `templates/ozet.html` | Haftalık / aylık özet, kategori dağılımı, bütçe | Cihan |
+| `hesap.py` | Kullanıcı hesapları: kayıt (giriş ve ayarlar sırada) | Cihan |
+| `templates/kayit.html` | Kayıt sayfası (şimdilik sade, asıl tasarım A7) | Arda |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | Otomatik testler (pytest) | Ortak |
 | `AGENTS.md`, `CLAUDE.md` | Kod yazma ve test kuralları (kod asistanları da okur) | Ortak |
