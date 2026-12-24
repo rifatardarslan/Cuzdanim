@@ -18,7 +18,7 @@ nav {
 }
 nav a { color: #dfe7f1; text-decoration: none; }
 nav a:hover { color: #fff; }
-nav .logo { font-weight: 700; font-size: 1.15rem; color: #fff; margin-right: auto; }
+nav .logo { font-weight: 700; font-size: 1.15rem; color: #fff; }
 
 main { max-width: 820px; margin: 24px auto; padding: 0 16px; }
 
@@ -148,8 +148,42 @@ button.sil:hover { background: none; text-decoration: underline; }
 .bakiye strong { font-size: 1.6rem; }
 .bakiye small { flex-basis: 100%; color: #667; }
 
-/* Hesap menüsü (Cihan; sade hali, A8'de Arda yeniden tasarlayacak) */
-nav .kullanici { color: #fff; }
-nav form.cikis { margin: 0; }
-nav form.cikis button { background: none; padding: 0; color: #dfe7f1; }
-nav form.cikis button:hover { background: none; color: #fff; }
+/* Hesap menüsü ve kayıt / giriş sayfaları (Arda, A7 ve A8) */
+nav { flex-wrap: wrap; row-gap: 8px; }
+.hesap-menu { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.hesap-menu .kullanici { color: #fff; font-size: .95rem; }
+.hesap-menu form { margin: 0; }
+.hesap-menu .cikis button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, .35);
+  color: #dfe7f1;
+  padding: 4px 12px;
+  font-size: .9rem;
+}
+.hesap-menu .cikis button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.hesap-menu .kayit-ol { background: #fff; color: #1f3a5f; padding: 5px 12px; border-radius: 5px; font-weight: 600; }
+.hesap-menu .kayit-ol:hover { background: #e6f0fb; color: #1f3a5f; }
+
+.hesap-kart { max-width: 420px; margin: 32px auto; padding: 26px 28px; }
+.hesap-kart h2 { font-size: 1.35rem; margin-bottom: 4px; }
+.hesap-alt { margin: 0 0 20px; color: #667; font-size: .95rem; }
+.hesap-form { display: flex; flex-direction: column; gap: 14px; }
+.hesap-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.hesap-form small { color: #667; font-size: .8rem; }
+.hesap-form .yan-yana { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hesap-form input:focus { outline: 2px solid #2c5282; outline-offset: 1px; }
+.hesap-form button { margin-top: 4px; padding: 10px; font-weight: 600; }
+.hesap-gecis {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+  text-align: center;
+  font-size: .9rem;
+  color: #667;
+}
+.hesap-gecis a { color: #1f3a5f; font-weight: 600; }
+
+@media (max-width: 480px) {
+  .hesap-kart { margin-top: 16px; padding: 20px; }
+  .hesap-form .yan-yana { grid-template-columns: 1fr; }
+}

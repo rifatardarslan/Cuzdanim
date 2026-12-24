@@ -1,20 +1,26 @@
 {% extends "base.html" %}
-{# C6 için sade sayfa. Asıl tasarımı Arda yapacak (A8); alan adlarını değiştirme: README "İş bölümü". #}
+{# A8 (Arda). Alan adları README "İş bölümü"ndeki sözleşmede: eposta, sifre. #}
 
 {% block title %}Giriş · Cüzdanım{% endblock %}
 
 {% block content %}
-<section class="kart">
-  <h2>Giriş</h2>
-  <form method="post" class="form">
-    <label class="genis">E-posta
-      <input type="email" name="eposta" maxlength="254" value="{{ form.eposta }}" autocomplete="email" required>
+<section class="kart hesap-kart">
+  <h2>Giriş yap</h2>
+  <p class="hesap-alt">Cüzdanına ulaşmak için e-posta adresini ve şifreni yaz.</p>
+
+  {# Hatalı denemeden sonra e-posta dolu gelir; imleç doğrudan şifreye gitsin. #}
+  <form method="post" class="hesap-form">
+    <label>E-posta
+      <input type="email" name="eposta" maxlength="254" value="{{ form.eposta }}" autocomplete="email" required
+             {% if not form.eposta %}autofocus{% endif %}>
     </label>
     <label>Şifre
-      <input type="password" name="sifre" autocomplete="current-password" required>
+      <input type="password" name="sifre" autocomplete="current-password" required
+             {% if form.eposta %}autofocus{% endif %}>
     </label>
     <button type="submit">Giriş yap</button>
   </form>
-  <p>Hesabınız yok mu? <a href="{{ url_for('hesap.kayit') }}">Kayıt olun</a></p>
+
+  <p class="hesap-gecis">Hesabın yok mu? <a href="{{ url_for('hesap.kayit') }}">Kayıt ol</a></p>
 </section>
 {% endblock %}
