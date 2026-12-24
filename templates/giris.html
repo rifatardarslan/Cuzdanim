@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{# C6 için sade sayfa. Asıl tasarımı Arda yapacak (A8); alan adlarını değiştirme: README "İş bölümü". #}
+
+{% block title %}Giriş · Cüzdanım{% endblock %}
+
+{% block content %}
+<section class="kart">
+  <h2>Giriş</h2>
+  <form method="post" class="form">
+    <label class="genis">E-posta
+      <input type="email" name="eposta" maxlength="254" value="{{ form.eposta }}" autocomplete="email" required>
+    </label>
+    <label>Şifre
+      <input type="password" name="sifre" autocomplete="current-password" required>
+    </label>
+    <button type="submit">Giriş yap</button>
+  </form>
+  <p>Hesabınız yok mu? <a href="{{ url_for('hesap.kayit') }}">Kayıt olun</a></p>
+</section>
+{% endblock %}
