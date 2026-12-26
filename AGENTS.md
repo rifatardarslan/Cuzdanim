@@ -42,8 +42,10 @@ Başkasının dosyasında değişiklik gerekiyorsa PR açıklamasında bunu ayr�
    Değişikliğin var olan bir testi bozuyorsa **kodu** düzelt. Testin kendisinin yanlış olduğunu düşünüyorsan dur ve hangi test, neden yanlış, insana yaz. Var olan testleri sadece ekip üyeleri elle değiştirir.
 4. `tests/conftest.py` içindeki hazır yardımcıları kullan:
    - `app`, `client`: geçici veritabanlı uygulama ve test istemcisi. Gerçek `cuzdan.sqlite`'a dokunulmaz.
-   - `ekle(tur, tutar, kategori, tarih, aciklama)`: veritabanına doğrudan işlem ekler.
-   - `islemler()`: veritabanındaki bütün işlemler.
+     Sayfalar giriş istediği için `client` test kullanıcısıyla giriş yapmış olarak başlar (`test_kullanicisi`: id'si).
+     Kayıt, giriş ve ayarları test eden dosyalar (`HESAP_TESTLERI`) girişsiz istemciyle ve boş kullanıcı tablosuyla başlar.
+   - `ekle(tur, tutar, kategori, tarih, aciklama)`: veritabanına doğrudan, test kullanıcısının işlemi olarak ekler.
+   - `islemler()`: veritabanındaki bütün işlemler (`kullanici_id` hariç).
    - `ac(url)`: sayfayı açar; `.baslik`, `.linkler`, `.kutular`, `.git("Link yazısı")` ile linkleri tıklar gibi takip eder.
 5. Testlerde "bugün" her zaman **15 Aralık 2026 Salı**'dır (`conftest.py` içindeki `BUGUN`). Testler çalıştırıldığı güne bağlı olmamalı.
 6. Ne test edilir: doğru çalışan durum; hatalı girdiler (hata mesajı çıkar, kayıt yapılmaz); sınır durumları (dönemin ilk/son günü, boş liste, ay ve yıl geçişi); kullanıcı girdisinin HTML olarak çalışmaması.

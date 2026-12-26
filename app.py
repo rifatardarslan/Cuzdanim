@@ -3,7 +3,7 @@ import os
 import secrets
 from datetime import date
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
 
 import db
 from hesap import bp as hesap_bp
@@ -79,7 +79,8 @@ def create_app():
         secili_kategori = request.args.get("kategori", "")
         secili_tur = request.args.get("tur", "")
 
-        kosullar, degerler = [], []
+        # C6 (Cihan): herkes sadece kendi işlemlerini görür. Sayfalar giriş ister (hesap.giris_zorunlu).
+        kosullar, degerler = ["kullanici_id = ?"], [g.kullanici["id"]]
         if secili_kategori:
             kosullar.append("kategori = ?")
             degerler.append(secili_kategori)
@@ -87,10 +88,7 @@ def create_app():
             kosullar.append("tur = ?")
             degerler.append(secili_tur)
 
-        sorgu = "SELECT * FROM islemler"
-        if kosullar:
-            sorgu += " WHERE " + " AND ".join(kosullar)
-        sorgu += " ORDER BY tarih DESC, id DESC"
+        sorgu = "SELECT * FROM islemler WHERE " + " AND ".join(kosullar) + " ORDER BY tarih DESC, id DESC"
 
         islemler = db.get_db().execute(sorgu, degerler).fetchall()
         return render_template(
@@ -100,8 +98,8 @@ def create_app():
             bugun=date.today().isoformat(),
             secili_kategori=secili_kategori,
             secili_tur=secili_tur,
-            filtre_var=bool(kosullar),
-            bakiye=mevcut_bakiye(date.today()),  # filtreden bağımsız, bütün işlemler
+            filtre_var=len(kosullar) > 1,  # ilk koşul kullanıcı, filtre değil
+            bakiye=mevcut_bakiye(date.today()),  # filtreden bağımsız, kullanıcının bütün işlemleri
         )
 
     @app.route("/ekle", methods=["POST"])
@@ -112,9 +110,9 @@ def create_app():
         else:
             conn = db.get_db()
             conn.execute(
-                "INSERT INTO islemler (tur, tutar, kategori, aciklama, tarih)"
-                " VALUES (:tur, :tutar, :kategori, :aciklama, :tarih)",
-                veri,
+                "INSERT INTO islemler (kullanici_id, tur, tutar, kategori, aciklama, tarih)"
+                " VALUES (:kullanici_id, :tur, :tutar, :kategori, :aciklama, :tarih)",
+                veri | {"kullanici_id": g.kullanici["id"]},
             )
             conn.commit()
             flash("İşlem eklendi.")
@@ -122,8 +120,9 @@ def create_app():
         return redirect(url_for("index"))
 
     def islem_getir(islem_id):
+        """Kullanıcının kendi işlemi; yoksa ya da başkasınınsa 404 (başkasının işlemi var mı, belli olmasın)."""
         islem = db.get_db().execute(
-            "SELECT * FROM islemler WHERE id = ?", (islem_id,)
+            "SELECT * FROM islemler WHERE id = ? AND kullanici_id = ?", (islem_id, g.kullanici["id"])
         ).fetchone()
         if islem is None:
             abort(404)
@@ -143,8 +142,8 @@ def create_app():
             conn = db.get_db()
             conn.execute(
                 "UPDATE islemler SET tur = :tur, tutar = :tutar, kategori = :kategori,"
-                " aciklama = :aciklama, tarih = :tarih WHERE id = :id",
-                veri | {"id": islem_id},
+                " aciklama = :aciklama, tarih = :tarih WHERE id = :id AND kullanici_id = :kullanici_id",
+                veri | {"id": islem_id, "kullanici_id": g.kullanici["id"]},
             )
             conn.commit()
             flash("İşlem güncellendi.")
@@ -156,7 +155,7 @@ def create_app():
     def sil(islem_id):
         islem_getir(islem_id)
         conn = db.get_db()
-        conn.execute("DELETE FROM islemler WHERE id = ?", (islem_id,))
+        conn.execute("DELETE FROM islemler WHERE id = ? AND kullanici_id = ?", (islem_id, g.kullanici["id"]))
         conn.commit()
         flash("İşlem silindi.")
         return redirect(url_for("index"))

@@ -7,12 +7,13 @@ Yapılacaklar (GitHub Issue'larına bakın):
   C4  Aylık bütçe limiti ve aşım uyarısı
 
 Veritabanına erişmek için:  from db import get_db
+Her kullanıcı sadece kendi işlemlerini ve bütçesini görür (C6): sorgular kullanici_suzgeci() ile süzülür.
 """
 import calendar
 import math
 from datetime import date, timedelta
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, g, has_request_context, redirect, render_template, request, url_for
 
 from db import get_db
 
@@ -93,14 +94,28 @@ def sekme_gunu(donem, baslangic):
     return baslangic + timedelta(days=(3 - baslangic.weekday()) % 7)  # weekday(): Perşembe = 3
 
 
+def kullanici_suzgeci():
+    """Sorgulara eklenecek koşul: (" AND kullanici_id = ?", (id,)).
+
+    Sayfalar giriş yapmadan açılmadığı için istekte kullanıcı hep vardır. Yine de yoksa hiçbir satır
+    gelmez (kullanici_id = NULL hiçbir satırla eşleşmez). İstek dışında (testlerde doğrudan çağrı,
+    komut satırı) süzme yapılmaz.
+    """
+    if not has_request_context():
+        return "", ()
+    kullanici = g.get("kullanici")
+    return " AND kullanici_id = ?", (kullanici["id"] if kullanici else None,)
+
+
 def toplamlar(baslangic, bitis):
     """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
+    kosul, degerler = kullanici_suzgeci()
     satir = get_db().execute(
         "SELECT COALESCE(SUM(CASE WHEN tur = 'gelir' THEN tutar END), 0) AS gelir,"
         "       COALESCE(SUM(CASE WHEN tur = 'gider' THEN tutar END), 0) AS gider,"
         "       COUNT(*) AS adet"
-        " FROM islemler WHERE tarih BETWEEN ? AND ?",
-        (baslangic.isoformat(), bitis.isoformat()),
+        " FROM islemler WHERE tarih BETWEEN ? AND ?" + kosul,
+        (baslangic.isoformat(), bitis.isoformat(), *degerler),
     ).fetchone()
     # Kuruşa yuvarla: 0.1 + 0.2 gibi toplamlar 0.30000000000000004 çıkmasın.
     gelir = round(satir["gelir"], 2)
@@ -130,11 +145,12 @@ def kategori_dagilimi(baslangic, bitis):
     [{"kategori": "Market", "toplam": 1240.75, "yuzde": 61.8}, ...]
     Dönemde gider yoksa boş liste.
     """
+    kosul, degerler = kullanici_suzgeci()
     satirlar = get_db().execute(
         "SELECT kategori, SUM(tutar) AS toplam FROM islemler"
-        " WHERE tur = 'gider' AND tarih BETWEEN ? AND ?"
-        " GROUP BY kategori ORDER BY toplam DESC, kategori",
-        (baslangic.isoformat(), bitis.isoformat()),
+        " WHERE tur = 'gider' AND tarih BETWEEN ? AND ?" + kosul
+        + " GROUP BY kategori ORDER BY toplam DESC, kategori",
+        (baslangic.isoformat(), bitis.isoformat(), *degerler),
     ).fetchall()
     toplam_gider = sum(s["toplam"] for s in satirlar)  # satır yoksa 0, ama o zaman bölme de yok
     return [
@@ -171,7 +187,10 @@ def butce_durumu(gun):
 
     {"limit": 5000, "harcanan": 4200, "kalan": 800, "yuzde": 84.0, "asildi": False, "yaklasti": True}
     """
-    satir = get_db().execute("SELECT limit_tutar FROM butce WHERE ay = ?", (ay_anahtari(gun),)).fetchone()
+    kosul, degerler = kullanici_suzgeci()
+    satir = get_db().execute(
+        "SELECT limit_tutar FROM butce WHERE ay = ?" + kosul, (ay_anahtari(gun), *degerler)
+    ).fetchone()
     if satir is None:
         return None
 
@@ -207,9 +226,9 @@ def butce_kaydet():
     else:
         conn = get_db()
         conn.execute(
-            "INSERT INTO butce (ay, limit_tutar) VALUES (?, ?)"
-            " ON CONFLICT (ay) DO UPDATE SET limit_tutar = excluded.limit_tutar",
-            (ay_anahtari(ay), limit),
+            "INSERT INTO butce (kullanici_id, ay, limit_tutar) VALUES (?, ?, ?)"
+            " ON CONFLICT (kullanici_id, ay) DO UPDATE SET limit_tutar = excluded.limit_tutar",
+            (g.kullanici["id"], ay_anahtari(ay), limit),
         )
         conn.commit()
         flash("Bütçe limiti kaydedildi.")
