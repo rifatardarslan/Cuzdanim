@@ -30,6 +30,17 @@ Testler `tests/` klasöründe. Her test kendi geçici veritabanını kullanır, 
 "Bugün" testlerde hep 15 Aralık 2026 kabul edilir, sonuçlar çalıştırılan güne göre değişmez.
 PR açmadan önce `pytest` çalıştır, hepsi geçmeli.
 
+## Tarayıcı testleri (Playwright)
+
+```bash
+pip install -r requirements-e2e.txt
+playwright install chromium   # tarayıcıyı indirir (bir kez)
+pytest e2e
+```
+
+`e2e/` klasöründe. Gerçek bir tarayıcıda kayıt olmayı, işlem eklemeyi ve silmeyi dener. Düz `pytest` bunları çalıştırmaz.
+Tarayıcıyı görerek izlemek için: `pytest e2e --headed --slowmo 500`. GitHub'da her PR'da `playwright.yml` çalıştırır.
+
 ## Kod denetimi (ruff)
 
 ```bash
@@ -57,6 +68,7 @@ gizli görünebilir; VS Code'da görünür.)
 | `templates/kayit.html`, `templates/giris.html`, `templates/ayarlar.html` | Kayıt, giriş ve ayarlar sayfaları (tasarım A7, A8, A9) | Arda |
 | `templates/base.html`, `static/style.css` | Ortak arayüz | Ortak |
 | `tests/`, `pytest.ini` | Otomatik testler (pytest) | Ortak |
+| `e2e/`, `requirements-e2e.txt`, `.github/workflows/playwright.yml` | Tarayıcı testleri (Playwright) | Ortak |
 | `AGENTS.md`, `CLAUDE.md` | Kod yazma ve test kuralları (kod asistanları da okur) | Ortak |
 | `ruff.toml` | Kod denetimi (ruff) ayarları | Ortak |
 | `.github/workflows/ci.yml` | GitHub Actions: her PR'da ruff ve pytest | Ortak |
