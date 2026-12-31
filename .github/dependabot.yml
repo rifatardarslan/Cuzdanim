@@ -1,0 +1,25 @@
+# Dependabot: kullandığımız paketlerin yeni sürümü çıkınca kendiliğinden Pull Request açar.
+# Açılan PR'larda da ruff ve pytest çalışır; yeşilse inceleyip merge edin, kırmızıysa kod yeni sürüme uymuyor demektir.
+version: 2
+updates:
+  # Python paketleri (requirements.txt)
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Istanbul
+    open-pull-requests-limit: 5
+    groups:
+      python-paketleri:  # küçük güncellemeler tek PR'da gelsin; büyük sürümler ayrı ayrı incelensin
+        update-types: [minor, patch]
+
+  # .github/workflows içindeki hazır adımlar (actions/checkout, actions/setup-python)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Istanbul
