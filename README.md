@@ -17,7 +17,7 @@ flask --app app init-db         # veritabanını oluşturur (bir kez)
 flask --app app run --debug
 ```
 
-Tarayıcıda: http://127.0.0.1:5000
+Tarayıcıda: http://127.0.0.1:5000. Sayfalar giriş istiyor: önce **Kayıt ol**, sonra herkes sadece kendi işlemlerini ve bütçesini görür.
 
 ## Testler
 

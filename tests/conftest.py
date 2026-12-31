@@ -2,18 +2,39 @@
 
 - Her test kendi boş, geçici veritabanıyla çalışır; gerçek cuzdan.sqlite'a dokunulmaz.
 - "Bugün" her zaman 15 Aralık 2026 Salı kabul edilir, testler hangi gün çalışırsa çalışsın aynı sonucu verir.
+- C6'dan beri sayfalar giriş istiyor. `client` test kullanıcısıyla giriş yapmış olarak başlar, `ekle` işlemleri
+  onun adına ekler. Hesapların kendisini test eden dosyalar (HESAP_TESTLERI) girişsiz ve kullanıcısız başlar.
 """
 import html
 import re
 from datetime import date
 
 import pytest
+from werkzeug.security import generate_password_hash
 
 import app as app_modulu
 import db
 import ozet
 
 BUGUN = date(2026, 12, 15)  # Salı. Bu hafta: 14–20 Aralık 2026, bu ay: Aralık 2026
+
+TEST_KULLANICI = {"ad": "Test", "soyad": "Kullanıcı", "eposta": "test@example.com", "sifre": "test-sifresi-1"}
+# Hash bir kez ve hızlı bir yöntemle üretilir; her testte scrypt hesaplamak testleri çok yavaşlatırdı.
+TEST_SIFRE_HASH = generate_password_hash(TEST_KULLANICI["sifre"], method="pbkdf2:sha256:1000")
+# Bu dosyalar kayıt, giriş ve ayarları test eder: boş kullanıcı tablosu ve girişsiz istemciyle başlar.
+HESAP_TESTLERI = {
+    "test_kayit",
+    "test_giris",
+    "test_ayarlar",
+    "test_ayarlar_sayfasi",
+    "test_hesap_sayfalari",
+    "test_gizli_anahtar",
+    "test_sahte_cerez",
+}
+
+
+def hesap_testi(request):
+    return request.node.path.stem in HESAP_TESTLERI
 
 
 class SabitTarih(date):
@@ -31,29 +52,53 @@ def sabit_bugun(monkeypatch):
 
 
 @pytest.fixture
-def app(tmp_path):
+def app(tmp_path, request):
     uygulama = app_modulu.create_app()
     uygulama.config.update(TESTING=True, DATABASE=str(tmp_path / "test.sqlite"))
     with uygulama.app_context():
         db.init_db()
+        if not hesap_testi(request):
+            conn = db.get_db()
+            conn.execute(
+                "INSERT INTO kullanicilar (ad, soyad, eposta, sifre_hash) VALUES (?, ?, ?, ?)",
+                (TEST_KULLANICI["ad"], TEST_KULLANICI["soyad"], TEST_KULLANICI["eposta"], TEST_SIFRE_HASH),
+            )
+            conn.commit()
     return uygulama
 
 
 @pytest.fixture
-def client(app):
-    return app.test_client()
+def test_kullanicisi(app):
+    """Test kullanıcısının id'si; hesap testlerinde (kullanıcı yok) None."""
+    with app.app_context():
+        satir = db.get_db().execute(
+            "SELECT id FROM kullanicilar WHERE eposta = ?", (TEST_KULLANICI["eposta"],)
+        ).fetchone()
+    return satir["id"] if satir else None
 
 
 @pytest.fixture
-def ekle(app):
-    """Veritabanına formu kullanmadan işlem ekler: ekle("gider", 120.5, "Market", "2026-12-14")."""
+def client(app, request):
+    """Test istemcisi. Hesap testleri dışında test kullanıcısıyla giriş yapmış olarak başlar."""
+    istemci = app.test_client()
+    if not hesap_testi(request):
+        cevap = istemci.post("/giris", data={"eposta": TEST_KULLANICI["eposta"], "sifre": TEST_KULLANICI["sifre"]})
+        assert cevap.status_code == 302, "test kullanıcısı giriş yapamadı"
+        with istemci.session_transaction() as oturum:
+            oturum.pop("_flashes", None)  # "Hoş geldiniz" mesajı testin açtığı ilk sayfada çıkmasın
+    return istemci
+
+
+@pytest.fixture
+def ekle(app, test_kullanicisi):
+    """Veritabanına formu kullanmadan, test kullanıcısının işlemi olarak ekler: ekle("gider", 120.5, "Market", "2026-12-14")."""
 
     def _ekle(tur, tutar, kategori="Market", tarih="2026-12-15", aciklama=""):
         with app.app_context():
             conn = db.get_db()
             conn.execute(
-                "INSERT INTO islemler (tur, tutar, kategori, aciklama, tarih) VALUES (?, ?, ?, ?, ?)",
-                (tur, tutar, kategori, aciklama, tarih),
+                "INSERT INTO islemler (kullanici_id, tur, tutar, kategori, aciklama, tarih) VALUES (?, ?, ?, ?, ?, ?)",
+                (test_kullanicisi, tur, tutar, kategori, aciklama, tarih),
             )
             conn.commit()
 
@@ -62,11 +107,12 @@ def ekle(app):
 
 @pytest.fixture
 def islemler(app):
-    """Veritabanındaki bütün işlemler, id sırasıyla, sözlük olarak."""
+    """Veritabanındaki bütün işlemler, id sırasıyla, sözlük olarak (kullanici_id hariç)."""
 
     def _islemler():
         with app.app_context():
-            return [dict(r) for r in db.get_db().execute("SELECT * FROM islemler ORDER BY id")]
+            satirlar = db.get_db().execute("SELECT id, tur, tutar, kategori, aciklama, tarih FROM islemler ORDER BY id")
+            return [dict(r) for r in satirlar]
 
     return _islemler
 

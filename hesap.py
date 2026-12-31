@@ -10,12 +10,15 @@ kullanıcı g.kullanici'dır ({"id", "ad", "soyad", "eposta"}); giriş yoksa Non
 
 Oturumda kullanici_id ile birlikte şifreden türetilen bir damga durur. Şifre değişince
 damga tutmaz, o hesapla başka cihazlarda açık kalmış oturumlar kapanır.
+
+Giriş, kayıt ve çıkış dışındaki her sayfa giriş ister (giris_zorunlu). Girişten sonra
+kullanıcı istediği sayfaya döner: /giris?next=/ozet.
 """
 import hashlib
 import hmac
 import re
 import sqlite3
-from functools import wraps
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -69,17 +72,44 @@ def kullaniciyi_yukle():
     g.kullanici = {"id": satir["id"], "ad": satir["ad"], "soyad": satir["soyad"], "eposta": satir["eposta"]}
 
 
-def giris_gerekli(gorunum):
-    """Giriş yapılmamışsa sayfayı açmaz, giriş sayfasına yönlendirir."""
+# Giriş yapmadan açılabilen sayfalar. Geri kalan her sayfa girişe yönlenir.
+GIRISSIZ_ACIK = {"hesap.giris", "hesap.kayit", "hesap.cikis", "static"}
 
-    @wraps(gorunum)
-    def sarmalayici(*args, **kwargs):
-        if g.kullanici is None:
-            flash("Bu sayfa için giriş yapın.")
-            return redirect(url_for("hesap.giris"))
-        return gorunum(*args, **kwargs)
 
-    return sarmalayici
+@bp.before_app_request
+def giris_zorunlu():
+    """Giriş yapılmamışsa sayfayı açmaz, giriş sayfasına yönlendirir (kullaniciyi_yukle'den sonra çalışır)."""
+    # endpoint None: adres yok (404) ya da yöntem yanlış (405); Flask kendi hatasını versin.
+    if g.kullanici is not None or request.endpoint is None or request.endpoint in GIRISSIZ_ACIK:
+        return None
+    if request.endpoint != "index":  # siteyi ilk açan birine uyarı göstermeye gerek yok
+        flash("Bu sayfa için giriş yapın.")
+    adres = request.full_path.rstrip("?")
+    if request.method == "GET" and adres != "/":
+        # Girişten sonra bu sayfaya dönülür. Form gönderimi (POST) tekrarlanamaz, onlarda dönülmez.
+        return redirect(url_for("hesap.giris", next=adres))
+    return redirect(url_for("hesap.giris"))
+
+
+def guvenli_adres(adres):
+    """?next= ile gelen adres bu sitenin içindeki bir yolsa onu, değilse None döner.
+
+    "//site.com", "https://site.com" ya da "/\\site.com" gibi adresler kullanıcıyı başka bir siteye
+    götürebilir (tarayıcılar \\ ve sekme gibi karakterleri farklı yorumluyor); bunlar kabul edilmez.
+    """
+    if not adres or not adres.startswith("/") or adres.startswith("//") or "\\" in adres:
+        return None
+    if any(ord(karakter) <= 32 or ord(karakter) == 127 for karakter in adres):  # boşluk ve kontrol karakterleri
+        return None
+    parcalar = urlsplit(adres)
+    if parcalar.scheme or parcalar.netloc:
+        return None
+    return adres
+
+
+def girdikten_sonra():
+    """Girişten sonra gidilecek adres: güvenliyse ?next=, değilse ana sayfa."""
+    return guvenli_adres(request.args.get("next")) or url_for("index")
 
 
 def eposta_duzelt(metin):
@@ -168,7 +198,7 @@ def kayit():
 @bp.route("/giris", methods=["GET", "POST"])
 def giris():
     if g.kullanici is not None:
-        return redirect(url_for("index"))
+        return redirect(girdikten_sonra())
 
     if request.method == "GET":
         return render_template("giris.html", form={})
@@ -185,7 +215,7 @@ def giris():
         if kullanici is not None and sifre_dogru:
             oturum_ac(kullanici["id"], kullanici["sifre_hash"])
             flash(f"Hoş geldiniz, {kullanici['ad']}.")
-            return redirect(url_for("index"))
+            return redirect(girdikten_sonra())
         # Hangisinin yanlış olduğunu söylemiyoruz: kayıtlı adresler bu sayfadan öğrenilemesin.
         hata = "E-posta ya da şifre hatalı."
 
@@ -208,13 +238,11 @@ def ayarlar_sayfasi(form=None, durum=200):
 
 
 @bp.route("/ayarlar")
-@giris_gerekli
 def ayarlar():
     return ayarlar_sayfasi()
 
 
 @bp.route("/ayarlar/bilgiler", methods=["POST"])
-@giris_gerekli
 def bilgileri_guncelle():
     veri, hata = bilgileri_oku(request.form)
     if hata is None:
@@ -253,7 +281,6 @@ def sifre_degisikligi_hatasi(sifre_hash, form):
 
 
 @bp.route("/ayarlar/sifre", methods=["POST"])
-@giris_gerekli
 def sifre_degistir():
     conn = get_db()
     [sifre_hash] = conn.execute("SELECT sifre_hash FROM kullanicilar WHERE id = ?", (g.kullanici["id"],)).fetchone()
