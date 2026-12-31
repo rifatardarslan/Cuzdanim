@@ -139,7 +139,7 @@ def test_hatali_giriste_eposta_kalir_odak_sifreye_gecer(client):
 # --- Hesap menüsü (A8, base.html)
 
 
-@pytest.mark.parametrize("adres", ["/", "/ozet", "/giris", "/kayit"])
+@pytest.mark.parametrize("adres", ["/giris", "/kayit"])  # C6'dan beri / ve /ozet girişsiz açılmıyor
 def test_giris_yokken_menude_giris_ve_kayit_ol(client, adres):
     hesap = menu(client.get(adres).text)
     assert linkler(hesap) == {"Giriş": "/giris", "Kayıt ol": "/kayit"}
@@ -163,6 +163,7 @@ def test_menudeki_cikis_dugmesi_calisir(client):
 
 
 def test_menu_islemler_ve_ozet_linklerini_korur(client):
+    kayit_ol(client)
     metin = client.get("/").text
     tum = linkler(metin)
     assert tum["İşlemler"] == "/"

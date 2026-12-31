@@ -12,13 +12,15 @@ D = date.fromisoformat
 
 
 @pytest.fixture
-def limit_koy(app):
-    """butce tablosuna formu kullanmadan limit yazar: limit_koy("2026-12", 5000)."""
+def limit_koy(app, test_kullanicisi):
+    """butce tablosuna formu kullanmadan, test kullanıcısının limiti olarak yazar: limit_koy("2026-12", 5000)."""
 
     def _limit_koy(ay, tutar):
         with app.app_context():
             conn = db.get_db()
-            conn.execute("INSERT INTO butce (ay, limit_tutar) VALUES (?, ?)", (ay, tutar))
+            conn.execute(
+                "INSERT INTO butce (kullanici_id, ay, limit_tutar) VALUES (?, ?, ?)", (test_kullanicisi, ay, tutar)
+            )
             conn.commit()
 
     return _limit_koy
