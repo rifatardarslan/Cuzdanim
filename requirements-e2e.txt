@@ -1,0 +1,3 @@
+# Tarayıcı testleri (e2e/) için ek paketler. Uygulamayı çalıştırmak ya da tests/ için gerekmez.
+-r requirements.txt
+pytest-playwright>=0.7
