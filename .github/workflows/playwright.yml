@@ -26,7 +26,7 @@ jobs:
       - run: playwright install --with-deps chromium  # tarayıcıyı ve gerektirdiği sistem paketlerini kurar
       - run: pytest e2e --tracing retain-on-failure --screenshot only-on-failure
       # Test kalırsa ekran görüntüsü ve kayıt, Actions sayfasından indirilebilir.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-sonuclari
