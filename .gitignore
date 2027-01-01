@@ -10,3 +10,6 @@ venv/
 .pytest_cache/
 instance/
 test-results/
+CLAUDE.md
+AGENTS.md
+AGENT.md

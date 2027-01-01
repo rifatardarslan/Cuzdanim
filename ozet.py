@@ -1,14 +1,3 @@
-"""Haftalık / aylık özet sayfası. Bu dosya Cihan'a ait.
-
-Yapılacaklar (GitHub Issue'larına bakın):
-  C1  /ozet?donem=hafta|ay : toplam gelir, gider ve bakiye
-  C2  Önceki / sonraki hafta ve ay arasında gezinme
-  C3  Kategoriye göre harcama dağılımı
-  C4  Aylık bütçe limiti ve aşım uyarısı
-
-Veritabanına erişmek için:  from db import get_db
-Her kullanıcı sadece kendi işlemlerini ve bütçesini görür (C6): sorgular kullanici_suzgeci() ile süzülür.
-"""
 import calendar
 import math
 from datetime import date, timedelta
@@ -19,7 +8,6 @@ from db import get_db
 
 bp = Blueprint("ozet", __name__)
 
-# Ay adlarını sistem diline (locale) bırakmıyoruz, her bilgisayarda Türkçe çıksın.
 AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
              "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
@@ -66,7 +54,6 @@ def tarih_oku(metin):
         gun = date.fromisoformat(metin)
     except (TypeError, ValueError):  # TypeError: parametre hiç yok (None)
         return date.today()
-    # 0001 ya da 9999 yılında bir gün geri/ileri gitmek tarih sınırını aşar, hata verir.
     if not 1900 <= gun.year <= 2999:
         return date.today()
     return gun
@@ -95,12 +82,6 @@ def sekme_gunu(donem, baslangic):
 
 
 def kullanici_suzgeci():
-    """Sorgulara eklenecek koşul: (" AND kullanici_id = ?", (id,)).
-
-    Sayfalar giriş yapmadan açılmadığı için istekte kullanıcı hep vardır. Yine de yoksa hiçbir satır
-    gelmez (kullanici_id = NULL hiçbir satırla eşleşmez). İstek dışında (testlerde doğrudan çağrı,
-    komut satırı) süzme yapılmaz.
-    """
     if not has_request_context():
         return "", ()
     kullanici = g.get("kullanici")
@@ -108,7 +89,6 @@ def kullanici_suzgeci():
 
 
 def toplamlar(baslangic, bitis):
-    """Dönemdeki toplam gelir, gider, bakiye ve işlem sayısı (iki tarih de dahil)."""
     kosul, degerler = kullanici_suzgeci()
     satir = get_db().execute(
         "SELECT COALESCE(SUM(CASE WHEN tur = 'gelir' THEN tutar END), 0) AS gelir,"
@@ -129,22 +109,12 @@ def toplamlar(baslangic, bitis):
 
 
 def mevcut_bakiye(bugun):
-    """Ana sayfadaki "Mevcut bakiye": bugüne kadarki (bugün dahil) bütün gelirler eksi giderler.
-
-    İleri tarihli işlemler (ör. gelecek ayın kirası) henüz gerçekleşmediği için bakiyeye katılmaz,
-    sadece sayıları döner: {"tutar": 1250.5, "ileri_tarihli": 2}
-    """
     gecmis = toplamlar(date.min, bugun)
     ileri = toplamlar(bugun + timedelta(days=1), date.max)
     return {"tutar": gecmis["bakiye"], "ileri_tarihli": ileri["adet"]}
 
 
 def kategori_dagilimi(baslangic, bitis):
-    """Dönemdeki giderlerin kategorilere dağılımı, en çok harcanan kategori önce.
-
-    [{"kategori": "Market", "toplam": 1240.75, "yuzde": 61.8}, ...]
-    Dönemde gider yoksa boş liste.
-    """
     kosul, degerler = kullanici_suzgeci()
     satirlar = get_db().execute(
         "SELECT kategori, SUM(tutar) AS toplam FROM islemler"
@@ -167,12 +137,10 @@ YAKLASMA_YUZDESI = 80  # limitin bu yüzdesi harcanınca "limite yaklaşıyorsun
 
 
 def ay_anahtari(gun):
-    """2026-12-15 → "2026-12" (butce tablosundaki ay)"""
     return f"{gun.year:04d}-{gun.month:02d}"
 
 
 def ay_oku(metin):
-    """Formdaki "YYYY-MM" değerini ayın ilk günü olarak okur; hatalıysa None."""
     try:
         gun = date.fromisoformat(f"{metin}-01")
     except (TypeError, ValueError):
@@ -183,10 +151,6 @@ def ay_oku(metin):
 
 
 def butce_durumu(gun):
-    """`gun`ün ayının bütçe durumu. O ay için limit girilmemişse None.
-
-    {"limit": 5000, "harcanan": 4200, "kalan": 800, "yuzde": 84.0, "asildi": False, "yaklasti": True}
-    """
     kosul, degerler = kullanici_suzgeci()
     satir = get_db().execute(
         "SELECT limit_tutar FROM butce WHERE ay = ?" + kosul, (ay_anahtari(gun), *degerler)
@@ -210,7 +174,6 @@ def butce_durumu(gun):
 
 @bp.route("/ozet/butce", methods=["POST"])
 def butce_kaydet():
-    """Bir ayın harcama limitini kaydeder; o ay için limit varsa günceller."""
     ay = ay_oku(request.form.get("ay"))
     if ay is None:
         flash("Ay geçersiz.")

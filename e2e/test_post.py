@@ -9,7 +9,10 @@ SIFRE = "tarayici-sifresi-1"
 
 def gonder(page, adres, dugme):
     """Düğmeye basar, tarayıcının o adrese POST gönderdiğini ve sunucunun yönlendirdiğini kontrol eder."""
-    with page.expect_response(lambda cevap: adres in cevap.url and cevap.request.method == "POST") as bilgi:
+    with (
+        page.expect_event("load"),
+        page.expect_response(lambda cevap: adres in cevap.url and cevap.request.method == "POST") as bilgi,
+    ):
         dugme.click()
     assert bilgi.value.status == 302
 
