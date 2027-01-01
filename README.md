@@ -46,6 +46,9 @@ Ayarlar `ruff.toml`'da. PR açmadan önce `ruff check .` çalıştır, hatasız 
 görünür; kırmızıysa merge etmeden önce düzelt. (`.github` klasörü adındaki nokta yüzünden Windows Gezgini'nde
 gizli görünebilir; VS Code'da görünür.)
 
+`.github/dependabot.yml`: **Dependabot** her pazartesi Python paketlerini ve GitHub Actions adımlarını kontrol eder,
+yeni sürüm varsa kendisi PR açar. Bu PR'lar da diğerleri gibi incelenir, kontroller yeşilse merge edilir.
+
 ## Dosyalar
 
 | Dosya | Ne işe yarar | Sorumlu |
